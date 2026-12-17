@@ -1,0 +1,5 @@
+.dart_tool/
+build/
+baithak_cli
+baithak_cli.exe
+*.csv

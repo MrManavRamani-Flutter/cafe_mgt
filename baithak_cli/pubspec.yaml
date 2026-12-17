@@ -1,0 +1,10 @@
+name: baithak_cli
+description: Baithak & Brews Cross-Platform Cafe Management & POS CLI
+version: 1.0.0
+
+environment:
+  sdk: ^3.10.0
+
+dev_dependencies:
+  test: ^1.25.0
+
