@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:printing/printing.dart';
+import '../services/bill_pdf_service.dart';
 import '../state/cafe_store.dart';
 
 class PnlDashboardScreen extends StatefulWidget {
@@ -306,6 +308,18 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
                           fontWeight: FontWeight.bold,
                           fontSize: 15,
                           color: Color(0xFF2D6A4F)),
+                    ),
+                    IconButton(
+                      tooltip: 'View / Print Bill PDF',
+                      icon: const Icon(Icons.picture_as_pdf,
+                          color: Color(0xFFC65D3B), size: 20),
+                      onPressed: () async {
+                        final pdf = await BillPdfService.generateAndSave(b);
+                        await Printing.layoutPdf(
+                          name: '${b.id}.pdf',
+                          onLayout: (_) async => pdf.bytes,
+                        );
+                      },
                     ),
                     IconButton(
                       tooltip: 'Void / Cancel Bill',

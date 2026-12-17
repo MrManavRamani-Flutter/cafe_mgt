@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:printing/printing.dart';
 import '../data/menu_catalog.dart';
 import '../models/cafe_models.dart';
+import '../services/bill_pdf_service.dart';
 import '../state/cafe_store.dart';
 import '../widgets/menu_item_image.dart';
 
@@ -1025,7 +1027,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
           final finalTotal = afterDisc + gst;
           final changeDue = cashTendered - finalTotal;
 
-          void confirmSave() {
+          Future<void> confirmSave() async {
             final bill = widget.store.settleTableBill(
               table.id,
               paymentMode,
@@ -1035,7 +1037,10 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
             );
             Navigator.pop(ctx);
             if (bill != null && mounted) {
-              _showReceiptPreview(bill);
+              final pdf = await BillPdfService.generateAndSave(bill);
+              if (mounted) {
+                _showReceiptPreview(bill, generatedPdf: pdf);
+              }
             }
           }
 
@@ -1206,7 +1211,8 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
     );
   }
 
-  void _showReceiptPreview(CompletedBill bill) {
+  void _showReceiptPreview(CompletedBill bill,
+      {GeneratedBillPdf? generatedPdf}) {
     final timeStr = DateFormat('dd MMM yyyy, hh:mm a').format(bill.timestamp);
     final receiptText = StringBuffer()
       ..writeln('BAITHAK & BREWS (100% Pure Veg)')
@@ -1236,6 +1242,37 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (generatedPdf != null)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2D6A4F).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFF2D6A4F)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.picture_as_pdf,
+                          color: Color(0xFF2D6A4F), size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          generatedPdf.savedPath != null
+                              ? 'PDF Generated & Saved:\n${bill.id}.pdf'
+                              : 'PDF Ready (${bill.id}.pdf)',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF2D6A4F),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               Text('Bill ID: ${bill.id}',
                   style: const TextStyle(fontSize: 12)),
               Text('Table: ${bill.tableName} (${bill.customerCount} Guests)',
@@ -1298,6 +1335,28 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
           ),
         ),
         actions: [
+          if (generatedPdf != null) ...[
+            TextButton.icon(
+              onPressed: () async {
+                await Printing.layoutPdf(
+                  name: '${bill.id}.pdf',
+                  onLayout: (_) async => generatedPdf.bytes,
+                );
+              },
+              icon: const Icon(Icons.print, size: 18),
+              label: const Text('Print / View PDF'),
+            ),
+            TextButton.icon(
+              onPressed: () async {
+                await Printing.sharePdf(
+                  bytes: generatedPdf.bytes,
+                  filename: '${bill.id}.pdf',
+                );
+              },
+              icon: const Icon(Icons.share, size: 18),
+              label: const Text('Share PDF'),
+            ),
+          ],
           TextButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: receiptText.toString()));
@@ -1307,7 +1366,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
               );
             },
             icon: const Icon(Icons.copy, size: 18),
-            label: const Text('Copy for WhatsApp'),
+            label: const Text('Copy Text'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx),

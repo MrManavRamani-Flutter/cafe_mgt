@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:baithak_brews_pos/main.dart';
+import 'package:baithak_brews_pos/services/bill_pdf_service.dart';
 import 'package:baithak_brews_pos/state/cafe_store.dart';
 import 'package:baithak_brews_pos/utils/number_to_words.dart';
 
@@ -51,6 +53,11 @@ void main() {
     expect(bill, isNotNull);
     expect(bill!.cashAmount, 20);
     expect(bill.upiAmount, 15);
+
+    // PDF Receipt bytes generation check
+    final pdfBytes = await BillPdfService.buildPdfBytes(bill);
+    expect(pdfBytes.isNotEmpty, isTrue);
+    expect(ascii.decode(pdfBytes.take(5).toList()), '%PDF-');
     expect(
       store.inventoryItems.firstWhere((i) => i.id == 'inv3').currentStock,
       initialKulhads - 1,
