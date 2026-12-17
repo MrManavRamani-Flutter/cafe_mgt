@@ -1,0 +1,36 @@
+name: 1. Tests & CLI (All Platforms)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  flutter_and_dart_tests:
+    name: Analyze & Test (POS + CLI)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: CLI Analyze & Range Tests
+        working-directory: baithak_cli
+        run: |
+          dart pub get
+          dart analyze
+          dart test
+          dart compile exe bin/baithak_cli.dart -o baithak_cli_linux
+      - name: Flutter POS Analyze & Tests
+        working-directory: baithak_brews_pos
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baithak-cli-linux
+          path: baithak_cli/baithak_cli_linux

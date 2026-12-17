@@ -1,0 +1,33 @@
+name: 5. Build Windows (Desktop App & CLI)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build_windows:
+    name: Windows Release App & CLI
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build Windows App
+        working-directory: baithak_brews_pos
+        run: |
+          flutter pub get
+          flutter build windows --release
+      - name: Build Windows CLI
+        working-directory: baithak_cli
+        run: |
+          dart pub get
+          dart compile exe bin/baithak_cli.dart -o baithak_cli.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baithak-brews-windows
+          path: |
+            baithak_brews_pos/build/windows/x64/runner/Release/
+            baithak_cli/baithak_cli.exe

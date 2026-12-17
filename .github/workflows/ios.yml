@@ -1,0 +1,30 @@
+name: 3. Build iOS (iPhone / iPad)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build_ios:
+    name: iOS Release Build (No-Codesign IPA)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Build iOS App
+        working-directory: baithak_brews_pos
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+          mkdir -p build/ios_ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios_ipa/Payload/
+          cd build/ios_ipa
+          zip -r Baithak_and_Brews_POS_iOS_Unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baithak-brews-ios-unsigned-ipa
+          path: baithak_brews_pos/build/ios_ipa/Baithak_and_Brews_POS_iOS_Unsigned.ipa
