@@ -74,7 +74,7 @@ class BillPdfService {
                               ),
                             ),
                             pw.Text(
-                              'Surti Swad • Modern Mijaj • Surat',
+                              'Surti Swad | Modern Mijaj | Surat',
                               style: pw.TextStyle(
                                 fontSize: 9,
                                 color: terracotta,
@@ -82,7 +82,7 @@ class BillPdfService {
                               ),
                             ),
                             pw.Text(
-                              '100% Pure Veg • Jain Options Available',
+                              '100% Pure Veg | Jain Options Available',
                               style: const pw.TextStyle(fontSize: 8),
                             ),
                           ],
@@ -238,7 +238,7 @@ class BillPdfService {
               pw.Divider(color: border),
               pw.Center(
                 child: pw.Text(
-                  'Thank you for visiting Baithak & Brews! • Baithak Jamaviye!',
+                  'Thank you for visiting Baithak & Brews! | Baithak Jamaviye!',
                   style: pw.TextStyle(
                     fontSize: 9,
                     fontWeight: pw.FontWeight.bold,
