@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../state/cafe_store.dart';
 
@@ -13,7 +14,18 @@ class ExpensesScreen extends StatefulWidget {
 class _ExpensesScreenState extends State<ExpensesScreen> {
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
+  final _titleFocus = FocusNode();
+  final _amountFocus = FocusNode();
   String _selectedCategory = 'Raw Material (Milk/Veggies)';
+
+  static const _presets = [
+    ('Amul Milk', 'Raw Material (Milk/Veggies)'),
+    ('Ice Cubes', 'Raw Material (Milk/Veggies)'),
+    ('Bread / Buns / Veggies', 'Raw Material (Milk/Veggies)'),
+    ('Earthen Kulhad', 'Packaging & Misc'),
+    ('Gas / Electricity', 'Electricity / Gas / Wi-Fi'),
+    ('Staff Tiffin / Advance', 'Staff Salary'),
+  ];
 
   final List<String> _categories = const [
     'Raw Material (Milk/Veggies)',
@@ -27,7 +39,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   void dispose() {
     _titleController.dispose();
     _amountController.dispose();
+    _titleFocus.dispose();
+    _amountFocus.dispose();
     super.dispose();
+  }
+
+  void _applyPreset(int idx) {
+    if (idx < 0 || idx >= _presets.length) return;
+    setState(() {
+      _titleController.text = _presets[idx].$1;
+      _selectedCategory = _presets[idx].$2;
+    });
+    _amountFocus.requestFocus();
   }
 
   void _addExpense() {
@@ -53,9 +76,33 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final totalExp = widget.store.totalExpenses(todayOnly: false);
     final todayExp = widget.store.totalExpenses(todayOnly: true);
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
+    final shortcuts = <ShortcutActivator, VoidCallback>{
+      const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+          _titleFocus.requestFocus(),
+      const SingleActivator(LogicalKeyboardKey.keyN, meta: true): () =>
+          _titleFocus.requestFocus(),
+      const SingleActivator(LogicalKeyboardKey.enter, control: true):
+          _addExpense,
+      const SingleActivator(LogicalKeyboardKey.enter, meta: true): _addExpense,
+      const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
+          _applyPreset(0),
+      const SingleActivator(LogicalKeyboardKey.digit2, alt: true): () =>
+          _applyPreset(1),
+      const SingleActivator(LogicalKeyboardKey.digit3, alt: true): () =>
+          _applyPreset(2),
+      const SingleActivator(LogicalKeyboardKey.digit4, alt: true): () =>
+          _applyPreset(3),
+      const SingleActivator(LogicalKeyboardKey.digit5, alt: true): () =>
+          _applyPreset(4),
+      const SingleActivator(LogicalKeyboardKey.digit6, alt: true): () =>
+          _applyPreset(5),
+    };
+
+    return CallbackShortcuts(
+      bindings: shortcuts,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
         Row(
           children: [
             Expanded(
@@ -80,14 +127,31 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Add New Expense (Kharcho)',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  'Add New Expense (Kharcho) • Alt+1..6 Presets',
+                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: List.generate(_presets.length, (i) {
+                    return ActionChip(
+                      label: Text('+ ${_presets[i].$1}',
+                          style: const TextStyle(fontSize: 11)),
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _applyPreset(i),
+                    );
+                  }),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _titleController,
+                  focusNode: _titleFocus,
+                  textInputAction: TextInputAction.next,
+                  onSubmitted: (_) => _amountFocus.requestFocus(),
                   decoration: const InputDecoration(
-                    labelText: 'Expense Description (e.g., Amul Milk 10L)',
+                    labelText:
+                        'Expense Description (Ctrl+N) • Enter ➔ Amount',
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -122,7 +186,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       flex: 2,
                       child: TextField(
                         controller: _amountController,
+                        focusNode: _amountFocus,
                         keyboardType: TextInputType.number,
+                        onSubmitted: (_) => _addExpense(),
                         decoration: const InputDecoration(
                           labelText: 'Amount (₹)',
                           border: OutlineInputBorder(),
@@ -143,7 +209,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     ),
                     onPressed: _addExpense,
                     icon: const Icon(Icons.add),
-                    label: const Text('Save Expense'),
+                    label: const Text('Save Expense (Ctrl+Enter)'),
                   ),
                 ),
               ],
@@ -201,6 +267,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             );
           }),
       ],
+    ),
     );
   }
 

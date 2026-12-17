@@ -2,6 +2,7 @@ import '../models/cafe_models.dart';
 
 const List<String> menuCategories = [
   'All',
+  'Combos',
   'Chai & Bun Maska',
   'Hot & Cold Coffee',
   'Shakes & Coolers',
@@ -17,6 +18,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Chai & Bun Maska',
     makingCost: 9,
     sellingPrice: 35,
+    imageAsset: 'assets/items/m1.png',
   ),
   MenuItemModel(
     id: 'm2',
@@ -24,6 +26,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Chai & Bun Maska',
     makingCost: 15,
     sellingPrice: 55,
+    imageAsset: 'assets/items/m2.png',
   ),
   MenuItemModel(
     id: 'm3',
@@ -31,6 +34,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Chai & Bun Maska',
     makingCost: 14,
     sellingPrice: 45,
+    imageAsset: 'assets/items/m3.png',
   ),
   MenuItemModel(
     id: 'm4',
@@ -38,6 +42,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Chai & Bun Maska',
     makingCost: 24,
     sellingPrice: 75,
+    imageAsset: 'assets/items/m4.png',
   ),
 
   // 2. Hot & Cold Coffee
@@ -47,6 +52,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Hot & Cold Coffee',
     makingCost: 18,
     sellingPrice: 75,
+    imageAsset: 'assets/items/m5.png',
   ),
   MenuItemModel(
     id: 'm6',
@@ -54,6 +60,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Hot & Cold Coffee',
     makingCost: 25,
     sellingPrice: 95,
+    imageAsset: 'assets/items/m6.png',
   ),
   MenuItemModel(
     id: 'm7',
@@ -61,6 +68,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Hot & Cold Coffee',
     makingCost: 14,
     sellingPrice: 75,
+    imageAsset: 'assets/items/m7.png',
   ),
   MenuItemModel(
     id: 'm8',
@@ -68,6 +76,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Hot & Cold Coffee',
     makingCost: 24,
     sellingPrice: 99,
+    imageAsset: 'assets/items/m8.png',
   ),
   MenuItemModel(
     id: 'm9',
@@ -75,6 +84,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Hot & Cold Coffee',
     makingCost: 32,
     sellingPrice: 125,
+    imageAsset: 'assets/items/m9.png',
   ),
   MenuItemModel(
     id: 'm10',
@@ -82,6 +92,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Hot & Cold Coffee',
     makingCost: 45,
     sellingPrice: 149,
+    imageAsset: 'assets/items/m10.png',
   ),
 
   // 3. Shakes & Coolers
@@ -91,6 +102,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Shakes & Coolers',
     makingCost: 34,
     sellingPrice: 119,
+    imageAsset: 'assets/items/m11.png',
   ),
   MenuItemModel(
     id: 'm12',
@@ -98,6 +110,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Shakes & Coolers',
     makingCost: 38,
     sellingPrice: 129,
+    imageAsset: 'assets/items/m12.png',
   ),
   MenuItemModel(
     id: 'm13',
@@ -105,6 +118,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Shakes & Coolers',
     makingCost: 40,
     sellingPrice: 139,
+    imageAsset: 'assets/items/m13.png',
   ),
   MenuItemModel(
     id: 'm14',
@@ -112,6 +126,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Shakes & Coolers',
     makingCost: 18,
     sellingPrice: 89,
+    imageAsset: 'assets/items/m14.png',
   ),
   MenuItemModel(
     id: 'm15',
@@ -119,6 +134,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Shakes & Coolers',
     makingCost: 15,
     sellingPrice: 79,
+    imageAsset: 'assets/items/m15.png',
   ),
 
   // 4. Surti Fusion Bites
@@ -129,6 +145,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     makingCost: 48,
     sellingPrice: 149,
     isJainAvailable: true,
+    imageAsset: 'assets/items/m16.png',
   ),
   MenuItemModel(
     id: 'm17',
@@ -137,6 +154,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     makingCost: 26,
     sellingPrice: 89,
     isJainAvailable: true,
+    imageAsset: 'assets/items/m17.png',
   ),
   MenuItemModel(
     id: 'm18',
@@ -145,6 +163,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     makingCost: 20,
     sellingPrice: 69,
     isJainAvailable: true,
+    imageAsset: 'assets/items/m18.png',
   ),
   MenuItemModel(
     id: 'm19',
@@ -153,6 +172,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     makingCost: 32,
     sellingPrice: 99,
     isJainAvailable: true,
+    imageAsset: 'assets/items/m19.png',
   ),
   MenuItemModel(
     id: 'm20',
@@ -160,6 +180,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Surti Fusion Bites',
     makingCost: 35,
     sellingPrice: 119,
+    imageAsset: 'assets/items/m20.png',
   ),
   MenuItemModel(
     id: 'm21',
@@ -168,6 +189,7 @@ const List<MenuItemModel> defaultMenuCatalog = [
     makingCost: 34,
     sellingPrice: 109,
     isJainAvailable: true,
+    imageAsset: 'assets/items/m21.png',
   ),
 
   // 5. Dessert
@@ -177,6 +199,34 @@ const List<MenuItemModel> defaultMenuCatalog = [
     category: 'Dessert',
     makingCost: 45,
     sellingPrice: 139,
+    imageAsset: 'assets/items/m22.png',
+  ),
+
+  // 6. Value Combos
+  MenuItemModel(
+    id: 'c1',
+    name: 'Chai + Classic Bun Maska Combo',
+    category: 'Combos',
+    makingCost: 23,
+    sellingPrice: 69,
+    imageAsset: 'assets/items/c1.png',
+  ),
+  MenuItemModel(
+    id: 'c2',
+    name: 'Surat Night Adda (Cold Coffee + Khakhra Melt)',
+    category: 'Combos',
+    makingCost: 50,
+    sellingPrice: 169,
+    isJainAvailable: true,
+    imageAsset: 'assets/items/c2.png',
+  ),
+  MenuItemModel(
+    id: 'c3',
+    name: 'Friends Baithak Combo (Pizza + Fries + 2 Mojitos)',
+    category: 'Combos',
+    makingCost: 119,
+    sellingPrice: 399,
+    isJainAvailable: true,
+    imageAsset: 'assets/items/c3.png',
   ),
 ];
-

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../state/cafe_store.dart';
 
@@ -27,23 +28,65 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
 
     final isProfit = netProfit >= 0;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Cafe Hisab & P&L',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: true, label: Text('Today')),
-                ButtonSegment(value: false, label: Text('All Time')),
+    void exportCsv() {
+      final csv = widget.store.exportBillsCsv(todayOnly: _todayOnly);
+      Clipboard.setData(ClipboardData(text: csv));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('CSV Report copied! Paste in Excel / Google Sheets.')),
+      );
+    }
+
+    final shortcuts = <ShortcutActivator, VoidCallback>{
+      const SingleActivator(LogicalKeyboardKey.keyT, control: true): () =>
+          setState(() => _todayOnly = !_todayOnly),
+      const SingleActivator(LogicalKeyboardKey.keyT, meta: true): () =>
+          setState(() => _todayOnly = !_todayOnly),
+      const SingleActivator(LogicalKeyboardKey.f6): exportCsv,
+      const SingleActivator(LogicalKeyboardKey.keyD, control: true): exportCsv,
+      const SingleActivator(LogicalKeyboardKey.keyD, meta: true): exportCsv,
+      const SingleActivator(LogicalKeyboardKey.f7): _showCashClosingDialog,
+      const SingleActivator(LogicalKeyboardKey.keyW, control: true):
+          _showCashClosingDialog,
+      const SingleActivator(LogicalKeyboardKey.keyW, meta: true):
+          _showCashClosingDialog,
+    };
+
+    return CallbackShortcuts(
+      bindings: shortcuts,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Cafe Hisab & P&L',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Day-End Cash Closing (F7 / Ctrl+W)',
+                    icon: const Icon(Icons.point_of_sale,
+                        color: Color(0xFFC65D3B)),
+                    onPressed: _showCashClosingDialog,
+                  ),
+                  IconButton(
+                    tooltip: 'Export CSV Report (F6 / Ctrl+D)',
+                    icon: const Icon(Icons.download, color: Color(0xFF3B2314)),
+                    onPressed: exportCsv,
+                  ),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('Today')),
+                    ButtonSegment(value: false, label: Text('All Time')),
+                  ],
+                  selected: {_todayOnly},
+                  onSelectionChanged: (s) =>
+                      setState(() => _todayOnly = s.first),
+                ),
               ],
-              selected: {_todayOnly},
-              onSelectionChanged: (s) => setState(() => _todayOnly = s.first),
             ),
           ],
         ),
@@ -127,6 +170,31 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 16),
+
+        // Payment Mode Split
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _payBadge(
+                    'Cash',
+                    widget.store.paymentTotal('Cash', todayOnly: _todayOnly),
+                    const Color(0xFF2D6A4F)),
+                _payBadge(
+                    'UPI',
+                    widget.store.paymentTotal('UPI', todayOnly: _todayOnly),
+                    const Color(0xFF1D4ED8)),
+                _payBadge(
+                    'Card',
+                    widget.store.paymentTotal('Card', todayOnly: _todayOnly),
+                    const Color(0xFF7C3AED)),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 20),
 
         // Product-Wise Sales Report
@@ -167,6 +235,31 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
             ),
           ),
 
+        const SizedBox(height: 16),
+
+        // Payment Mode Split
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _payBadge(
+                    'Cash',
+                    widget.store.paymentTotal('Cash', todayOnly: _todayOnly),
+                    const Color(0xFF2D6A4F)),
+                _payBadge(
+                    'UPI',
+                    widget.store.paymentTotal('UPI', todayOnly: _todayOnly),
+                    const Color(0xFF1D4ED8)),
+                _payBadge(
+                    'Card',
+                    widget.store.paymentTotal('Card', todayOnly: _todayOnly),
+                    const Color(0xFF7C3AED)),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 20),
         const Text(
           'Recent Table Bills',
@@ -200,20 +293,73 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
                   ),
                 ),
                 title: Text(
-                    '${b.tableName} • ${b.customerCount} Guests (${b.paymentMode})',
+                    '${b.id} • ${b.tableName} • ${b.customerCount}G (${b.paymentMode})',
                     style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('$dt • ${b.totalProductsCount} items',
                     style: const TextStyle(fontSize: 12)),
-                trailing: Text(
-                  '₹${b.totalAmount.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                      color: Color(0xFF2D6A4F)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '₹${b.totalAmount.toStringAsFixed(0)}',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: Color(0xFF2D6A4F)),
+                    ),
+                    IconButton(
+                      tooltip: 'Void / Cancel Bill',
+                      icon: const Icon(Icons.delete_outline,
+                          color: Colors.redAccent, size: 20),
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Text('Void ${b.id}?'),
+                            content: const Text(
+                                'This deletes the bill from P&L and restores stock.'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text('Keep'),
+                              ),
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: () {
+                                  widget.store.voidBill(b.id);
+                                  Navigator.pop(ctx);
+                                },
+                                child: const Text('Void Bill'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             );
           }),
+      ],
+    ),
+    );
+  }
+
+  Widget _payBadge(String label, double amount, Color color) {
+    return Column(
+      children: [
+        Text(label,
+            style: TextStyle(fontSize: 12, color: Colors.grey[700])),
+        const SizedBox(height: 2),
+        Text(
+          '₹${amount.toStringAsFixed(0)}',
+          style: TextStyle(
+              fontSize: 16, fontWeight: FontWeight.bold, color: color),
+        ),
       ],
     );
   }
@@ -250,6 +396,104 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showCashClosingDialog() {
+    double openingCash = 0;
+    double actualCash = 0;
+    final openCtrl = TextEditingController();
+    final actualCtrl = TextEditingController();
+    final cashSales = widget.store.todayCashSales();
+    final todayExp = widget.store.totalExpenses(todayOnly: true);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final expected = openingCash + cashSales - todayExp;
+          final diff = actualCash - expected;
+          return AlertDialog(
+            title: const Text('Day-End Cash Drawer Closing'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  TextField(
+                    controller: openCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Opening Cash in Drawer (₹)',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    onChanged: (v) => setDialogState(
+                        () => openingCash = double.tryParse(v) ?? 0),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('Today Cash Sales: +₹${cashSales.toStringAsFixed(0)}'),
+                  Text('Today Expenses: -₹${todayExp.toStringAsFixed(0)}'),
+                  const Divider(),
+                  Text(
+                    'Expected Cash: ₹${expected.toStringAsFixed(0)}',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: actualCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Actual Cash Counted (₹)',
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                      suffixIcon: widget.store.latestCashCountAmount != null
+                          ? TextButton(
+                              onPressed: () {
+                                final last =
+                                    widget.store.latestCashCountAmount!;
+                                setDialogState(() {
+                                  actualCash = last.toDouble();
+                                  actualCtrl.text = last.toString();
+                                });
+                              },
+                              child: const Text('Use Calc',
+                                  style: TextStyle(fontSize: 11)),
+                            )
+                          : null,
+                    ),
+                    onChanged: (v) => setDialogState(
+                        () => actualCash = double.tryParse(v) ?? 0),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    diff == 0
+                        ? 'Drawer Matched Perfectly!'
+                        : diff > 0
+                            ? 'Excess Cash: +₹${diff.toStringAsFixed(0)}'
+                            : 'Cash Short: -₹${diff.abs().toStringAsFixed(0)}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: diff == 0
+                          ? const Color(0xFF2D6A4F)
+                          : diff > 0
+                              ? Colors.blue
+                              : Colors.red,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
