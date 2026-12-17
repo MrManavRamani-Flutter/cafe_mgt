@@ -28,6 +28,18 @@ void main(List<String> args) {
         _printPnlSummary(store, todayOnly: true);
         _printPnlSummary(store, todayOnly: false);
         return;
+      case 'install':
+        final target = args.length > 1 ? args[1].toLowerCase() : 'all';
+        _runDirectInstall(target);
+        return;
+      case 'backup':
+        final outPath = args.length > 1 ? args[1] : null;
+        _runBackupCli(store, customPath: outPath);
+        return;
+      case 'restore':
+        final inPath = args.length > 1 ? args[1] : null;
+        _runRestoreCli(store, customPath: inPath);
+        return;
       case 'help':
       case '--help':
       case '-h':
@@ -44,12 +56,15 @@ void main(List<String> args) {
 
 void _printUsage() {
   printHeader('BAITHAK & BREWS CLI — USAGE');
-  stdout.writeln('  baithak_cli              Start full interactive POS & Management CLI');
-  stdout.writeln('  baithak_cli plan         Print Cafe Business Plan, Setup Budget & Surat Areas');
-  stdout.writeln('  baithak_cli walls        Print Complete Shop Layout, All Walls & Storage Plan');
-  stdout.writeln('  baithak_cli recipes [gu] Print All 25 Recipes & Costing (add "gu" for Gujarati)');
-  stdout.writeln('  baithak_cli cash         Open Note/Coin Cash & Cheque Words Calculator');
-  stdout.writeln('  baithak_cli pnl          Print Today & All-Time Profit/Loss Summary');
+  stdout.writeln('  baithak_cli                   Start full interactive POS & Management CLI');
+  stdout.writeln('  baithak_cli plan              Print Cafe Business Plan, Setup Budget & Surat Areas');
+  stdout.writeln('  baithak_cli walls             Print Complete Shop Layout, All Walls & Storage Plan');
+  stdout.writeln('  baithak_cli recipes [gu]      Print All 25 Recipes & Costing (add "gu" for Gujarati)');
+  stdout.writeln('  baithak_cli cash              Open Note/Coin Cash & Cheque Words Calculator');
+  stdout.writeln('  baithak_cli pnl               Print Today & All-Time Profit/Loss Summary');
+  stdout.writeln('  baithak_cli install <target>  Direct build & install: android | ios | macos | windows | all');
+  stdout.writeln('  baithak_cli backup [file]     Export full JSON backup (Desktop/Baithak_Backup_*.json)');
+  stdout.writeln('  baithak_cli restore <file>    Restore full JSON backup into CLI');
 }
 
 void _showWrappedDoc(String title, String doc) {
@@ -76,12 +91,13 @@ void _runInteractiveShell(CliCafeStore store) {
     stdout.writeln('  [6] Expenses Tracker (Kharcho + Presets)           [PIN]');
     stdout.writeln('  [7] P&L Hisab, Day-End Cash Closing & Void Bill     [PIN]');
     stdout.writeln('  [8] Menu, Stock Inventory & Offline Backup/Restore  [PIN]');
+    stdout.writeln('  [9] Direct Install POS App (Android / iOS / Windows / macOS)');
     if (store.isOwnerUnlocked) {
-      stdout.writeln('  [9] Lock Owner Mode');
+      stdout.writeln('  [10] Lock Owner Mode');
     }
     stdout.writeln('  [0] Exit');
 
-    final maxOpt = store.isOwnerUnlocked ? 9 : 8;
+    final maxOpt = store.isOwnerUnlocked ? 10 : 9;
     final choice = readIntInRange(
       '\nSelect option [0-$maxOpt]: ',
       min: 0,
@@ -119,6 +135,9 @@ void _runInteractiveShell(CliCafeStore store) {
         if (_ensureOwnerUnlocked(store)) _runMenuAndInventory(store);
         break;
       case 9:
+        _runInstallerMenu();
+        break;
+      case 10:
         store.isOwnerUnlocked = false;
         stdout.writeln('Owner mode locked.');
         break;
@@ -840,21 +859,11 @@ void _runMenuAndInventory(CliCafeStore store) {
         }
       }
     } else if (opt == 5) {
-      final path = 'baithak_cli_backup.json';
-      try {
-        File(path).writeAsStringSync(store.exportToJsonString());
-        stdout.writeln('Backup exported to: ${File(path).absolute.path}');
-      } catch (e) {
-        stdout.writeln('Export failed: $e');
-      }
+      _runBackupCli(store);
     } else if (opt == 6) {
-      final path = readTextSafe('Enter backup JSON file path: ', maxLength: 250);
-      try {
-        final ok = store.importFromJsonString(File(path).readAsStringSync());
-        stdout.writeln(ok ? 'Backup restored!' : 'Invalid backup JSON.');
-      } catch (e) {
-        stdout.writeln('Could not read file: $e');
-      }
+      final path = readTextSafe('Enter backup JSON file path (Enter=latest Desktop backup): ',
+          maxLength: 250);
+      _runRestoreCli(store, customPath: path.isEmpty ? null : path);
     } else if (opt == 7) {
       final p = readTextSafe('Enter new 4-digit PIN: ', maxLength: 4);
       if (p.length == 4 && int.tryParse(p) != null) {
@@ -864,6 +873,194 @@ void _runMenuAndInventory(CliCafeStore store) {
       } else {
         stdout.writeln('Invalid PIN. Must be 4 digits.');
       }
+    }
+  }
+}
+
+// ============================================================================
+// 9. DIRECT MULTI-PLATFORM INSTALLER & CLI BACKUP / RESTORE
+// ============================================================================
+String _defaultBackupPath() {
+  final home = Platform.environment['HOME'] ??
+      Platform.environment['USERPROFILE'] ??
+      Directory.current.path;
+  final sep = Platform.pathSeparator;
+  final desktop = Directory('$home${sep}Desktop');
+  final stamp =
+      DateTime.now().toIso8601String().substring(0, 10).replaceAll('-', '');
+  final dirPath = desktop.existsSync() ? desktop.path : Directory.current.path;
+  return '$dirPath${sep}Baithak_Backup_$stamp.json';
+}
+
+void _runBackupCli(CliCafeStore store, {String? customPath}) {
+  final path = (customPath == null || customPath.trim().isEmpty)
+      ? _defaultBackupPath()
+      : customPath.trim();
+  try {
+    final file = File(path);
+    if (!file.parent.existsSync()) {
+      file.parent.createSync(recursive: true);
+    }
+    file.writeAsStringSync(store.exportToJsonString());
+    stdout.writeln('Backup saved successfully: ${file.absolute.path}');
+  } catch (e) {
+    stdout.writeln('Backup failed: $e');
+  }
+}
+
+void _runRestoreCli(CliCafeStore store, {String? customPath}) {
+  var path = customPath?.trim() ?? '';
+  if (path.isEmpty) {
+    final home = Platform.environment['HOME'] ??
+        Platform.environment['USERPROFILE'] ??
+        '';
+    final sep = Platform.pathSeparator;
+    final desktop = Directory('$home${sep}Desktop');
+    if (desktop.existsSync()) {
+      final backups = desktop
+          .listSync()
+          .whereType<File>()
+          .where((f) =>
+              f.path.endsWith('.json') && f.path.contains('Baithak_Backup_'))
+          .toList()
+        ..sort((a, b) => b.path.compareTo(a.path));
+      if (backups.isNotEmpty) {
+        path = backups.first.path;
+      }
+    }
+  }
+  if (path.isEmpty) {
+    stdout.writeln('Usage: baithak_cli restore <backup_file.json>');
+    return;
+  }
+  try {
+    final ok = store.importFromJsonString(File(path).readAsStringSync());
+    stdout.writeln(ok
+        ? 'Backup restored successfully from: $path'
+        : 'Invalid backup JSON in: $path');
+  } catch (e) {
+    stdout.writeln('Could not restore file "$path": $e');
+  }
+}
+
+String? _findPosProjectDir() {
+  final sep = Platform.pathSeparator;
+  final home = Platform.environment['HOME'] ??
+      Platform.environment['USERPROFILE'] ??
+      '';
+  final candidates = [
+    '${Directory.current.path}${sep}baithak_brews_pos',
+    '${Directory.current.parent.path}${sep}baithak_brews_pos',
+    if (home.isNotEmpty) '$home${sep}Desktop${sep}cafe_planner${sep}baithak_brews_pos',
+  ];
+  for (final c in candidates) {
+    if (File('$c${sep}pubspec.yaml').existsSync()) return c;
+  }
+  return null;
+}
+
+String _findFlutterBin() {
+  final home = Platform.environment['HOME'] ??
+      Platform.environment['USERPROFILE'] ??
+      '';
+  final sep = Platform.pathSeparator;
+  final localMac = '$home${sep}flutter${sep}bin${sep}flutter';
+  if (!Platform.isWindows && File(localMac).existsSync()) return localMac;
+  return Platform.isWindows ? 'flutter.bat' : 'flutter';
+}
+
+void _runProcessLive(String exe, List<String> args, String workingDir) {
+  stdout.writeln('> $exe ${args.join(' ')}');
+  final res = Process.runSync(
+    exe,
+    args,
+    workingDirectory: workingDir,
+    runInShell: true,
+  );
+  if (res.stdout.toString().trim().isNotEmpty) stdout.writeln(res.stdout);
+  if (res.stderr.toString().trim().isNotEmpty) stdout.writeln(res.stderr);
+  stdout.writeln('Exit code: ${res.exitCode}');
+}
+
+void _runInstallerMenu() {
+  while (true) {
+    printHeader('DIRECT INSTALLER (Android / iOS / Windows / macOS)');
+    stdout.writeln('  [1] Install on Connected Android Phone (APK + ADB)');
+    stdout.writeln('  [2] Install on Connected iPhone / iPad (iOS)');
+    stdout.writeln('  [3] Install on This Mac Desktop (.app)');
+    stdout.writeln('  [4] Build & Install on Windows (Setup.exe / Desktop)');
+    stdout.writeln('  [5] Run ALL Available Targets for This Machine');
+    stdout.writeln('  [0] Back');
+
+    final opt = readIntInRange('Select [0-5]: ', min: 0, max: 5);
+    if (opt == null || opt == 0) return;
+    const targets = ['android', 'ios', 'macos', 'windows', 'all'];
+    _runDirectInstall(targets[opt - 1]);
+  }
+}
+
+void _runDirectInstall(String target) {
+  final posDir = _findPosProjectDir();
+  if (posDir == null) {
+    stdout.writeln('Could not locate baithak_brews_pos folder.');
+    return;
+  }
+  final flutter = _findFlutterBin();
+  final sep = Platform.pathSeparator;
+  final home = Platform.environment['HOME'] ??
+      Platform.environment['USERPROFILE'] ??
+      '';
+
+  if (target == 'android' || target == 'all') {
+    printHeader('INSTALLING ON ANDROID');
+    _runProcessLive(flutter, ['build', 'apk', '--release'], posDir);
+    _runProcessLive(flutter, ['install', '--release'], posDir);
+  }
+
+  if (target == 'ios' || target == 'all') {
+    printHeader('INSTALLING ON iOS (iPhone / iPad)');
+    if (!Platform.isMacOS) {
+      stdout.writeln('Skipping iOS: iOS install requires macOS + Xcode.');
+    } else {
+      _runProcessLive(flutter, ['install', '--release'], posDir);
+    }
+  }
+
+  if (target == 'macos' || (target == 'all' && Platform.isMacOS)) {
+    printHeader('INSTALLING ON macOS DESKTOP');
+    if (!Platform.isMacOS) {
+      stdout.writeln('Skipping macOS: requires macOS.');
+    } else {
+      _runProcessLive(flutter, ['build', 'macos', '--release'], posDir);
+      final builtApp =
+          '$posDir${sep}build${sep}macos${sep}Build${sep}Products${sep}Release${sep}baithak_brews_pos.app';
+      final desktopApp = '$home${sep}Desktop${sep}Baithak & Brews POS.app';
+      if (Directory(builtApp).existsSync()) {
+        _runProcessLive('rm', ['-rf', desktopApp], posDir);
+        _runProcessLive('cp', ['-R', builtApp, desktopApp], posDir);
+        stdout.writeln('Installed to Desktop: $desktopApp');
+      }
+    }
+  }
+
+  if (target == 'windows' || (target == 'all' && Platform.isWindows)) {
+    printHeader('INSTALLING ON WINDOWS');
+    if (!Platform.isWindows) {
+      stdout.writeln(
+          'Note: Windows .exe / Setup.exe cannot be compiled on macOS/Linux.\n'
+          'Run "baithak_cli install windows" on a Windows PC, OR run GitHub Action\n'
+          '"0. Build & Install All Platforms" to download Baithak_and_Brews_POS_Windows_Setup.exe!');
+    } else {
+      _runProcessLive(flutter, ['build', 'windows', '--release'], posDir);
+      final releaseDir =
+          '$posDir${sep}build${sep}windows${sep}x64${sep}runner${sep}Release';
+      final desktopFolder = '$home${sep}Desktop${sep}Baithak & Brews POS';
+      _runProcessLive(
+          'xcopy', ['/E', '/I', '/Y', releaseDir, desktopFolder], posDir);
+      // Also run Inno Setup if installed
+      _runProcessLive(
+          'iscc', ['windows${sep}installer${sep}baithak_setup.iss'], posDir);
+      stdout.writeln('Installed on Windows Desktop: $desktopFolder');
     }
   }
 }

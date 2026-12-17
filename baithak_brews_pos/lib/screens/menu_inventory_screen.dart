@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import '../data/menu_catalog.dart';
 import '../models/cafe_models.dart';
 import '../state/cafe_store.dart';
@@ -507,31 +508,76 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
     final jsonStr = widget.store.exportFullBackupJson();
     await Clipboard.setData(ClipboardData(text: jsonStr));
 
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .substring(0, 10)
+        .replaceAll('-', '');
+    final fileName = 'Baithak_Backup_$stamp.json';
     String msg = 'Backup JSON copied to clipboard!';
-    if (!kIsWeb && (Platform.isMacOS || Platform.isWindows)) {
+
+    if (!kIsWeb) {
       try {
-        final home = Platform.environment['HOME'] ??
-            Platform.environment['USERPROFILE'] ??
-            '';
-        if (home.isNotEmpty) {
-          final sep = Platform.pathSeparator;
-          final dir = Directory('$home${sep}Desktop');
-          if (await dir.exists()) {
-            final stamp = DateTime.now()
-                .toIso8601String()
-                .substring(0, 10)
-                .replaceAll('-', '');
-            final file = File('${dir.path}${sep}Baithak_Backup_$stamp.json');
-            await file.writeAsString(jsonStr);
-            msg = 'Backup saved to Desktop (Baithak_Backup_$stamp.json) & copied!';
-          }
-        }
+        final docs = await getApplicationDocumentsDirectory();
+        final sep = Platform.pathSeparator;
+        final bDir = Directory('${docs.path}${sep}Baithak_Backups');
+        if (!await bDir.exists()) await bDir.create(recursive: true);
+        final docFile = File('${bDir.path}$sep$fileName');
+        await docFile.writeAsString(jsonStr);
+        msg = 'Backup saved ($fileName) & copied to clipboard!';
       } catch (_) {}
+
+      if (Platform.isMacOS || Platform.isWindows) {
+        try {
+          final home = Platform.environment['HOME'] ??
+              Platform.environment['USERPROFILE'] ??
+              '';
+          if (home.isNotEmpty) {
+            final sep = Platform.pathSeparator;
+            final dir = Directory('$home${sep}Desktop');
+            if (await dir.exists()) {
+              await File('${dir.path}$sep$fileName').writeAsString(jsonStr);
+              msg = 'Backup saved to Desktop ($fileName) & copied!';
+            }
+          }
+        } catch (_) {}
+      }
     }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
+  }
+
+  Future<File?> _findLatestBackupFile() async {
+    if (kIsWeb) return null;
+    final candidates = <File>[];
+    final sep = Platform.pathSeparator;
+    try {
+      final docs = await getApplicationDocumentsDirectory();
+      final bDir = Directory('${docs.path}${sep}Baithak_Backups');
+      if (await bDir.exists()) {
+        candidates.addAll(bDir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json')));
+      }
+    } catch (_) {}
+    if (Platform.isMacOS || Platform.isWindows) {
+      try {
+        final home = Platform.environment['HOME'] ??
+            Platform.environment['USERPROFILE'] ??
+            '';
+        final dDir = Directory('$home${sep}Desktop');
+        if (await dDir.exists()) {
+          candidates.addAll(dDir.listSync().whereType<File>().where((f) =>
+              f.path.endsWith('.json') &&
+              f.path.contains('Baithak_Backup_')));
+        }
+      } catch (_) {}
+    }
+    if (candidates.isEmpty) return null;
+    candidates.sort((a, b) => b.path.compareTo(a.path));
+    return candidates.first;
   }
 
   void _showRestoreBackupDialog() {
@@ -544,8 +590,27 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'Paste previously exported Backup JSON below:',
+              'Paste Backup JSON below, or load latest saved file:',
               style: TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final f = await _findLatestBackupFile();
+                  if (f != null) {
+                    jsonCtrl.text = await f.readAsString();
+                  } else if (ctx.mounted) {
+                    ScaffoldMessenger.of(ctx).showSnackBar(
+                      const SnackBar(
+                          content: Text('No saved backup file found.')),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.folder_open, size: 18),
+                label: const Text('Load Latest Saved Backup File'),
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
