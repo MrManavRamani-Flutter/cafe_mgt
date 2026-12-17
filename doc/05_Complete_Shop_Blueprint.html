@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Baithak &amp; Brews — Complete Shop Blueprint (12×25 ft)</title>
+<style>
+  :root {
+    --cream: #F6EFE6;
+    --terracotta: #C65D3B;
+    --espresso: #3B2314;
+    --gold: #D99B26;
+    --pine: #D8B48A;
+    --charcoal: #262220;
+    --steel: #CBD5E1;
+    --mint: #2D6A4F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #EFE7DC;
+    color: var(--espresso);
+    padding: 24px;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 24px 28px;
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; }
+  header p { margin: 4px 0 0; color: #E2D5C5; font-size: 0.95rem; }
+  .badge {
+    background: var(--terracotta);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 18px rgba(59, 35, 20, 0.08);
+    border: 1px solid #E5D9CA;
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    color: var(--terracotta);
+    font-size: 1.25rem;
+  }
+  .card .sub {
+    margin: 0 0 16px;
+    color: #6B5344;
+    font-size: 0.92rem;
+  }
+  svg { width: 100%; height: auto; display: block; border-radius: 10px; background: #FAF6F0; border: 1px solid #E2D5C5; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 0.85rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>BAITHAK &amp; BREWS — Complete Architectural &amp; Wall Blueprint</h1>
+      <p>Single-Shop Plan (12 ft × 25 ft + 4 ft Outdoor Otla) • Surat, Gujarat • 100% Pure Veg</p>
+    </div>
+    <div class="badge">22–24 Seats • Low-Budget Build</div>
+  </header>
+
+  <!-- 1. TOP-DOWN FLOOR PLAN -->
+  <div class="card">
+    <h2>1. Complete Top-Down Floor Plan (Entry Gate to Kitchen Storage)</h2>
+    <p class="sub">Exact space management: 4 ft Outdoor Otla → 16 ft Seating (3.5 ft clear walkway) → 2.5 ft Service Counter → 6.5 ft Kitchen &amp; Samagri Storage.</p>
+    <svg viewBox="0 0 980 420" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer background -->
+      <rect x="20" y="25" width="940" height="360" fill="#FFFDF9" stroke="#3B2314" stroke-width="3"/>
+
+      <!-- Zone A: Outdoor Otla (x: 20 to 130) -->
+      <rect x="20" y="25" width="110" height="360" fill="#F2E4D5" stroke="#C65D3B" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <text x="75" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#C65D3B">OUTDOOR (4 ft)</text>
+      <!-- Outdoor Bench -->
+      <rect x="42" y="65" width="42" height="125" rx="6" fill="#D8B48A" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="63" y="132" text-anchor="middle" font-size="10" font-weight="bold" fill="#3B2314" transform="rotate(-90 63 132)">OUTDOOR BENCH</text>
+      <!-- Planters -->
+      <circle cx="63" cy="215" r="14" fill="#C65D3B"/><text x="63" y="219" text-anchor="middle" font-size="9" fill="#fff">🌱</text>
+      <circle cx="63" cy="250" r="14" fill="#C65D3B"/><text x="63" y="254" text-anchor="middle" font-size="9" fill="#fff">🌺</text>
+      <!-- Entry Gate Arrow -->
+      <rect x="124" y="275" width="12" height="90" fill="#2D6A4F"/>
+      <text x="75" y="325" text-anchor="middle" font-size="12" font-weight="bold" fill="#2D6A4F">ENTRY GATE ➔</text>
+      <text x="75" y="340" text-anchor="middle" font-size="10" fill="#3B2314">(3.5 ft Arch Door)</text>
+
+      <!-- Zone B: Customer Seating (x: 130 to 590, 16 ft) -->
+      <text x="360" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#3B2314">CUSTOMER SEATING ZONE (16 ft × 12 ft)</text>
+
+      <!-- Left Wall Bench (Top in horizontal layout = Left Wall) -->
+      <rect x="145" y="55" width="425" height="46" rx="5" fill="#D8B48A" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="357" y="82" text-anchor="middle" font-size="11" font-weight="bold" fill="#3B2314">LEFT WALL: 15 ft FIXED BENCH + KUTCHI CUSHIONS (8–10 Seats) • Selfie Wall</text>
+
+      <!-- 4 Small Tables along Bench -->
+      <rect x="165" y="112" width="65" height="46" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="197" y="139" text-anchor="middle" font-size="10" fill="#3B2314">Table 1</text>
+      <rect x="265" y="112" width="65" height="46" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="297" y="139" text-anchor="middle" font-size="10" fill="#3B2314">Table 2</text>
+      <rect x="365" y="112" width="65" height="46" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="397" y="139" text-anchor="middle" font-size="10" fill="#3B2314">Table 3</text>
+      <rect x="465" y="112" width="65" height="46" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="497" y="139" text-anchor="middle" font-size="10" fill="#3B2314">Table 4</text>
+
+      <!-- Walkway -->
+      <rect x="145" y="176" width="435" height="68" fill="#F5EFE8" stroke-dasharray="4,4" stroke="#B09B89"/>
+      <text x="362" y="214" text-anchor="middle" font-size="11" font-weight="bold" fill="#8C6D56">⟵ 3.5 ft CLEAR WALKWAY ➔</text>
+
+      <!-- Right Wall 2-Seater Tables (Bottom = Right Wall) -->
+      <text x="360" y="375" text-anchor="middle" font-size="11" font-weight="bold" fill="#3B2314">RIGHT WALL: PINEWOOD SLATS + FRAMED SURAT PRINTS (6–8 Seats)</text>
+      <!-- Table 5 -->
+      <circle cx="178" cy="305" r="14" fill="#D99B26"/><rect x="198" y="278" width="52" height="54" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/><circle cx="270" cy="305" r="14" fill="#D99B26"/>
+      <text x="224" y="309" text-anchor="middle" font-size="10" fill="#3B2314">T5</text>
+      <!-- Table 6 -->
+      <circle cx="323" cy="305" r="14" fill="#D99B26"/><rect x="343" y="278" width="52" height="54" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/><circle cx="415" cy="305" r="14" fill="#D99B26"/>
+      <text x="369" y="309" text-anchor="middle" font-size="10" fill="#3B2314">T6</text>
+      <!-- Table 7 -->
+      <circle cx="468" cy="305" r="14" fill="#D99B26"/><rect x="488" y="278" width="52" height="54" rx="4" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/><circle cx="560" cy="305" r="14" fill="#D99B26"/>
+      <text x="514" y="309" text-anchor="middle" font-size="10" fill="#3B2314">T7</text>
+
+      <!-- Zone C: Service Counter (x: 595 to 665) -->
+      <rect x="595" y="40" width="72" height="245" rx="6" fill="#C65D3B" stroke="#3B2314" stroke-width="2"/>
+      <text x="631" y="162" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff" transform="rotate(-90 631 162)">SERVICE COUNTER (8.5 × 2 ft) • POS • COFFEE • KETTLE</text>
+      <!-- Staff Flap Gate -->
+      <rect x="595" y="295" width="72" height="80" fill="#E8F3EE" stroke="#2D6A4F" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="631" y="335" text-anchor="middle" font-size="10" font-weight="bold" fill="#2D6A4F">STAFF</text>
+      <text x="631" y="349" text-anchor="middle" font-size="10" font-weight="bold" fill="#2D6A4F">FLAP GATE</text>
+
+      <!-- Zone D: Kitchen & Ingredient Storage (x: 675 to 955, 6.5 ft) -->
+      <rect x="675" y="32" width="278" height="346" fill="#F8FAFC" stroke="#64748B" stroke-width="1.5"/>
+      <text x="814" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155">KITCHEN &amp; SAMAGRI STORAGE (6.5 × 12 ft)</text>
+
+      <!-- Left Kitchen Wall: Fridge, Freezer, Dry Rack -->
+      <rect x="685" y="56" width="65" height="52" rx="4" fill="#CBD5E1" stroke="#334155"/>
+      <text x="717" y="85" text-anchor="middle" font-size="9" font-weight="bold">FRIDGE</text>
+      <rect x="756" y="56" width="72" height="52" rx="4" fill="#CBD5E1" stroke="#334155"/>
+      <text x="792" y="85" text-anchor="middle" font-size="9" font-weight="bold">DEEP FREEZER</text>
+      <rect x="685" y="116" width="143" height="44" rx="4" fill="#FEF3C7" stroke="#B45309"/>
+      <text x="756" y="142" text-anchor="middle" font-size="9" font-weight="bold" fill="#92400E">5-TIER DRY SAMAGRI RACK</text>
+
+      <!-- Back Wall: SS Prep Table + Induction + Griller + OTG + Sink -->
+      <rect x="875" y="56" width="68" height="62" fill="#E2E8F0" stroke="#334155"/>
+      <text x="909" y="90" text-anchor="middle" font-size="9" font-weight="bold">INDUCTION</text>
+      <rect x="875" y="122" width="68" height="54" fill="#E2E8F0" stroke="#334155"/>
+      <text x="909" y="152" text-anchor="middle" font-size="9" font-weight="bold">GRILLER</text>
+      <rect x="875" y="180" width="68" height="64" fill="#E2E8F0" stroke="#334155"/>
+      <text x="909" y="215" text-anchor="middle" font-size="9" font-weight="bold">OTG / FRYER</text>
+      <rect x="875" y="248" width="68" height="56" fill="#E2E8F0" stroke="#334155"/>
+      <text x="909" y="279" text-anchor="middle" font-size="9" font-weight="bold">CHOP / PREP</text>
+      <rect x="875" y="308" width="68" height="60" fill="#BAE6FD" stroke="#0369A1"/>
+      <text x="909" y="341" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369A1">SS SINK</text>
+
+      <!-- Right Kitchen Wall: RO + Kulhad Rack + Dustbin -->
+      <rect x="685" y="318" width="90" height="48" rx="4" fill="#E0F2FE" stroke="#0369A1"/>
+      <text x="730" y="345" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369A1">RO + KULHAD RACK</text>
+      <rect x="785" y="318" width="70" height="48" rx="4" fill="#FEE2E2" stroke="#B91C1C"/>
+      <text x="820" y="345" text-anchor="middle" font-size="9" font-weight="bold" fill="#991B1B">DUSTBIN</text>
+    </svg>
+    <div class="legend">
+      <span><i class="dot" style="background:#D8B48A"></i> Pinewood Bench / Furniture</span>
+      <span><i class="dot" style="background:#C65D3B"></i> Terracotta Counter / Planters</span>
+      <span><i class="dot" style="background:#CBD5E1"></i> Cold &amp; Steel Equipment</span>
+      <span><i class="dot" style="background:#FEF3C7; border:1px solid #B45309"></i> Dry Ingredient Storage</span>
+      <span><i class="dot" style="background:#2D6A4F"></i> Entry / Staff Passage</span>
+    </div>
+  </div>
+
+  <!-- 2. EXTERIOR ENTRY GATE & OUTSIDE WALL + BACK COUNTER WALL -->
+  <div class="grid-2">
+    <div class="card">
+      <h2>2. Bahar ki Wall &amp; Entry Gate (12 ft × 10 ft)</h2>
+      <p class="sub">Terracotta limewash wall, backlit 3D signage, 3.5 ft arched glass gate, aur outdoor bench.</p>
+      <svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg">
+        <!-- Sky / Ground -->
+        <rect x="0" y="0" width="480" height="300" fill="#C65D3B"/>
+        <rect x="0" y="300" width="480" height="40" fill="#D6C7B8"/>
+        <!-- Signboard -->
+        <rect x="55" y="25" width="370" height="58" rx="8" fill="#3B2314" stroke="#D99B26" stroke-width="2"/>
+        <text x="240" y="54" text-anchor="middle" font-size="20" font-weight="bold" fill="#F6EFE6" letter-spacing="2">BAITHAK &amp; BREWS</text>
+        <text x="240" y="73" text-anchor="middle" font-size="10" fill="#D99B26">SURTI SWAD • MODERN MIJAJ • 100% PURE VEG</text>
+        <!-- Left Outside Wall: Menu Chalkboard + Bench -->
+        <rect x="35" y="110" width="110" height="125" rx="4" fill="#262220" stroke="#D8B48A" stroke-width="3"/>
+        <text x="90" y="138" text-anchor="middle" font-size="10" font-weight="bold" fill="#D99B26">TODAY'S SPECIAL</text>
+        <text x="90" y="160" text-anchor="middle" font-size="9" fill="#F6EFE6">Kulhad Chai ₹35</text>
+        <text x="90" y="180" text-anchor="middle" font-size="9" fill="#F6EFE6">Cold Coffee ₹99</text>
+        <text x="90" y="200" text-anchor="middle" font-size="9" fill="#F6EFE6">Kulhad Pizza ₹149</text>
+        <text x="90" y="220" text-anchor="middle" font-size="9" fill="#F6EFE6">Khakhra Melt ₹89</text>
+        <!-- Outdoor Bench -->
+        <rect x="30" y="255" width="165" height="22" rx="4" fill="#D8B48A" stroke="#3B2314" stroke-width="2"/>
+        <rect x="40" y="277" width="12" height="23" fill="#3B2314"/><rect x="172" y="277" width="12" height="23" fill="#3B2314"/>
+        <!-- Planters -->
+        <polygon points="215,265 245,265 240,300 220,300" fill="#8C3B22"/>
+        <circle cx="230" cy="252" r="14" fill="#2D6A4F"/>
+        <!-- Arched Entry Gate -->
+        <path d="M 285 300 L 285 155 A 75 75 0 0 1 435 155 L 435 300 Z" fill="#F6EFE6" stroke="#3B2314" stroke-width="6"/>
+        <path d="M 295 300 L 295 158 A 65 65 0 0 1 425 158 L 425 300 Z" fill="#E0F2FE" fill-opacity="0.55" stroke="#3B2314" stroke-width="2"/>
+        <rect x="305" y="210" width="10" height="36" rx="2" fill="#D99B26"/>
+        <text x="360" y="205" text-anchor="middle" font-size="11" font-weight="bold" fill="#3B2314">ARCH GLASS</text>
+        <text x="360" y="220" text-anchor="middle" font-size="11" font-weight="bold" fill="#3B2314">ENTRY GATE</text>
+        <!-- Hanging Cane Lamps -->
+        <line x1="255" y1="83" x2="255" y2="115" stroke="#3B2314" stroke-width="2"/>
+        <polygon points="240,115 270,115 278,135 232,135" fill="#D99B26" stroke="#3B2314"/>
+        <line x1="450" y1="83" x2="450" y2="115" stroke="#3B2314" stroke-width="2"/>
+        <polygon points="435,115 465,115 473,135 427,135" fill="#D99B26" stroke="#3B2314"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>3. Service Counter &amp; Back Kitchen Wall (12 ft × 10 ft)</h2>
+      <p class="sub">Chalkboard menu wall, LED shelves, fluted wood counter, aur piche kitchen prep + samagri zone.</p>
+      <svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="480" height="300" fill="#262220"/>
+        <rect x="0" y="300" width="480" height="40" fill="#E5D9CA"/>
+        <!-- Exhaust Hood Right -->
+        <rect x="385" y="15" width="75" height="42" rx="4" fill="#64748B" stroke="#CBD5E1"/>
+        <text x="422" y="40" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">EXHAUST</text>
+        <!-- Chalkboard Menu -->
+        <rect x="30" y="25" width="215" height="120" rx="6" fill="#1C1917" stroke="#D99B26" stroke-width="2"/>
+        <text x="137" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#D99B26">CHALKBOARD MENU</text>
+        <text x="137" y="70" text-anchor="middle" font-size="9" fill="#F6EFE6">CHAI • COFFEE • SHAKES</text>
+        <text x="137" y="90" text-anchor="middle" font-size="9" fill="#F6EFE6">KULHAD PIZZA • KHAKHRA MELT</text>
+        <text x="137" y="110" text-anchor="middle" font-size="9" fill="#F6EFE6">TADKA MAGGI • SIZZLING BROWNIE</text>
+        <!-- Floating LED Shelves -->
+        <rect x="265" y="55" width="105" height="8" fill="#D8B48A"/>
+        <rect x="275" y="33" width="18" height="22" fill="#C65D3B"/><rect x="300" y="30" width="18" height="25" fill="#D99B26"/><rect x="325" y="35" width="18" height="20" fill="#F6EFE6"/>
+        <rect x="265" y="105" width="105" height="8" fill="#D8B48A"/>
+        <rect x="275" y="83" width="20" height="22" fill="#F6EFE6"/><rect x="305" y="80" width="20" height="25" fill="#C65D3B"/>
+        <!-- Back Kitchen Equipment Silhouette -->
+        <rect x="30" y="165" width="420" height="35" fill="#475569" stroke="#94A3B8"/>
+        <text x="95" y="187" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">INDUCTION + GRILLER</text>
+        <text x="235" y="187" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">OTG / AIR FRYER</text>
+        <text x="380" y="187" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">PREP + SS SINK</text>
+        <!-- Front Fluted Service Counter -->
+        <rect x="20" y="205" width="320" height="95" fill="#C65D3B" stroke="#3B2314" stroke-width="2"/>
+        <rect x="16" y="198" width="328" height="12" rx="3" fill="#F6EFE6" stroke="#3B2314" stroke-width="1.5"/>
+        <text x="180" y="255" text-anchor="middle" font-size="12" font-weight="bold" fill="#F6EFE6">FLUTED SERVICE COUNTER (8.5 ft)</text>
+        <text x="180" y="273" text-anchor="middle" font-size="9" fill="#FDE68A">POS • Coffee Machine • Brass Kettle • Under-Counter Storage</text>
+        <!-- Staff Flap Door -->
+        <rect x="350" y="215" width="110" height="85" fill="#2D6A4F" fill-opacity="0.25" stroke="#2D6A4F" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="405" y="262" text-anchor="middle" font-size="10" font-weight="bold" fill="#A7F3D0">STAFF ENTRY</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 3. LEFT & RIGHT WALL ELEVATIONS -->
+  <div class="card">
+    <h2>4. Left Wall (Selfie + Samagri) &amp; Right Wall (Seating + Utility) Elevations (25 ft Long)</h2>
+    <p class="sub">Left Wall par Lippan Art + Bench + Fridge/Freezer/Dry Rack; Right Wall par Pinewood Slats + Surat Prints + RO/Kulhad Rack.</p>
+    <svg viewBox="0 0 980 270" xmlns="http://www.w3.org/2000/svg">
+      <!-- LEFT WALL -->
+      <rect x="15" y="15" width="460" height="240" fill="#F6EFE6" stroke="#3B2314" stroke-width="2"/>
+      <text x="245" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#C65D3B">LEFT WALL (25 ft) — Selfie Bench + Cold/Dry Storage</text>
+      <!-- Terracotta Arch -->
+      <path d="M 60 215 L 60 110 A 75 75 0 0 1 210 110 L 210 215 Z" fill="#C65D3B" fill-opacity="0.88"/>
+      <text x="135" y="102" text-anchor="middle" font-size="11" font-weight="bold" fill="#FDE68A">Baithak Jamaviye!</text>
+      <circle cx="95" cy="145" r="14" fill="none" stroke="#F6EFE6" stroke-width="2" stroke-dasharray="3,2"/>
+      <circle cx="175" cy="145" r="14" fill="none" stroke="#F6EFE6" stroke-width="2" stroke-dasharray="3,2"/>
+      <!-- Bench -->
+      <rect x="30" y="195" width="245" height="45" fill="#D8B48A" stroke="#3B2314" stroke-width="1.5"/>
+      <text x="152" y="222" text-anchor="middle" font-size="10" font-weight="bold" fill="#3B2314">15 ft Bench + Kutchi Cushions</text>
+      <!-- Divider Counter line -->
+      <line x1="295" y1="45" x2="295" y2="245" stroke="#3B2314" stroke-width="2" stroke-dasharray="5,4"/>
+      <!-- Fridge + Freezer + 5-Tier Rack -->
+      <rect x="305" y="85" width="48" height="155" fill="#CBD5E1" stroke="#334155"/>
+      <text x="329" y="165" text-anchor="middle" font-size="9" font-weight="bold" transform="rotate(-90 329 165)">FRIDGE</text>
+      <rect x="358" y="165" width="52" height="75" fill="#CBD5E1" stroke="#334155"/>
+      <text x="384" y="205" text-anchor="middle" font-size="8" font-weight="bold">FREEZER</text>
+      <rect x="415" y="65" width="50" height="175" fill="#FEF3C7" stroke="#B45309"/>
+      <text x="440" y="155" text-anchor="middle" font-size="9" font-weight="bold" fill="#92400E" transform="rotate(-90 440 155)">5-TIER DRY RACK</text>
+
+      <!-- RIGHT WALL -->
+      <rect x="505" y="15" width="460" height="240" fill="#F6EFE6" stroke="#3B2314" stroke-width="2"/>
+      <text x="735" y="34" text-anchor="middle" font-size="11" font-weight="bold" fill="#C65D3B">RIGHT WALL (25 ft) — Seating Slats + RO/Kulhad Utility</text>
+      <!-- Framed Prints -->
+      <rect x="530" y="62" width="48" height="62" fill="#fff" stroke="#3B2314" stroke-width="2"/><text x="554" y="96" text-anchor="middle" font-size="8">Surat Art</text>
+      <rect x="595" y="62" width="48" height="62" fill="#fff" stroke="#3B2314" stroke-width="2"/><text x="619" y="96" text-anchor="middle" font-size="8">Chai Art</text>
+      <rect x="660" y="62" width="48" height="62" fill="#fff" stroke="#3B2314" stroke-width="2"/><text x="684" y="96" text-anchor="middle" font-size="8">Coffee</text>
+      <rect x="725" y="62" width="48" height="62" fill="#fff" stroke="#3B2314" stroke-width="2"/><text x="749" y="96" text-anchor="middle" font-size="8">Heritage</text>
+      <!-- Pinewood Slats lower 3.5 ft -->
+      <rect x="515" y="160" width="270" height="80" fill="#D8B48A" stroke="#3B2314"/>
+      <text x="650" y="204" text-anchor="middle" font-size="10" font-weight="bold" fill="#3B2314">PINEWOOD VERTICAL SLATS + 3 TABLES</text>
+      <!-- Divider -->
+      <line x1="800" y1="45" x2="800" y2="245" stroke="#3B2314" stroke-width="2" stroke-dasharray="5,4"/>
+      <!-- RO + Kulhad Rack + Dustbin -->
+      <rect x="812" y="65" width="75" height="90" fill="#E0F2FE" stroke="#0369A1"/>
+      <text x="849" y="112" text-anchor="middle" font-size="9" font-weight="bold" fill="#0369A1">RO + KULHAD RACK</text>
+      <rect x="895" y="165" width="58" height="75" fill="#FEE2E2" stroke="#B91C1C"/>
+      <text x="924" y="205" text-anchor="middle" font-size="8" font-weight="bold" fill="#991B1B">DUSTBIN</text>
+    </svg>
+  </div>
+</div>
+</body>
+</html>
+
