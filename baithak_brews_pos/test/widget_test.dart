@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:baithak_brews_pos/main.dart';
 import 'package:baithak_brews_pos/services/bill_pdf_service.dart';
 import 'package:baithak_brews_pos/state/cafe_store.dart';
+import 'package:baithak_brews_pos/utils/app_strings.dart';
 import 'package:baithak_brews_pos/utils/number_to_words.dart';
 
 void main() {
@@ -23,6 +24,12 @@ void main() {
       amountToIndianWords(125450),
       'One Lakh Twenty Five Thousand Four Hundred Fifty Rupees Only',
     );
+    expect(
+      amountToIndianWords(125450, gujarati: true),
+      'એક લાખ પચ્ચીસ હજાર ચાર સો પચાસ રૂપિયા પૂરા',
+    );
+    expect(AppStrings.tableName('Table 1', true), 'ટેબલ 1');
+    expect(AppStrings.categoryName('Combos', true), 'કોમ્બો');
     expect(formatInr(125450), '₹1,25,450');
   });
 

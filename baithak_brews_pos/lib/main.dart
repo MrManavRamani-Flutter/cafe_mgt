@@ -166,17 +166,19 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Baithak & Brews',
-                          style: TextStyle(
+                          _store.isGujarati ? 'બેઠક & બ્રુઝ' : 'Baithak & Brews',
+                          style: const TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 16),
                         ),
                         Text(
-                          'Surti Swad • Modern Mijaj',
-                          style: TextStyle(
+                          _store.isGujarati
+                              ? 'સુરતી સ્વાદ • મોર્ડન મિજાજ'
+                              : 'Surti Swad • Modern Mijaj',
+                          style: const TextStyle(
                               fontSize: 11, color: Color(0xFFD99B26)),
                         ),
                       ],
@@ -242,12 +244,14 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                       },
                     ),
                   ] else
-                    const Padding(
-                      padding: EdgeInsets.only(right: 14),
+                    Padding(
+                      padding: const EdgeInsets.only(right: 14),
                       child: Center(
                         child: Text(
-                          '100% Pure Veg',
-                          style: TextStyle(
+                          _store.isGujarati
+                              ? '૧૦૦% શુદ્ધ શાકાહારી'
+                              : '100% Pure Veg',
+                          style: const TextStyle(
                             color: Color(0xFFD99B26),
                             fontWeight: FontWeight.w600,
                             fontSize: 12.5,

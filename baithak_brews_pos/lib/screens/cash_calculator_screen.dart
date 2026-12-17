@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../state/cafe_store.dart';
+import '../utils/app_strings.dart';
 import '../utils/number_to_words.dart';
 
 class CashCalculatorScreen extends StatefulWidget {
@@ -203,9 +204,10 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final gu = widget.store.isGujarati;
     final isWide = MediaQuery.of(context).size.width >= 900;
     final total = _grandTotal;
-    final words = amountToIndianWords(total);
+    final words = amountToIndianWords(total, gujarati: gu);
 
     final denominationCard = Card(
       elevation: 1,
@@ -218,14 +220,18 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Notes & Coins Count (Enter ➔ Next)',
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
+                Text(
+                  AppStrings.t(
+                      'Notes & Coins Count (Enter ➔ Next)',
+                      'નોટ અને સિક્કા ગણતરી (Enter ➔ આગળ)',
+                      gu),
+                  style: const TextStyle(
+                      fontSize: 15.5, fontWeight: FontWeight.bold),
                 ),
                 TextButton.icon(
                   onPressed: total == 0 ? null : _resetAll,
                   icon: const Icon(Icons.refresh, size: 18),
-                  label: const Text('Reset (F5)'),
+                  label: Text(AppStrings.t('Reset (F5)', 'રીસેટ (F5)', gu)),
                 ),
               ],
             ),
@@ -257,7 +263,9 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                             ),
                           ),
                           Text(
-                            isNote ? 'NOTE' : 'COIN',
+                            isNote
+                                ? AppStrings.t('NOTE', 'નોટ', gu)
+                                : AppStrings.t('COIN', 'સિક્કો', gu),
                             style: const TextStyle(
                               color: Colors.white70,
                               fontSize: 9,
@@ -348,15 +356,15 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'TOTAL CASH AMOUNT',
-                    style: TextStyle(
+                  Text(
+                    AppStrings.t('TOTAL CASH AMOUNT', 'કુલ રોકડ રકમ', gu),
+                    style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
                         fontWeight: FontWeight.w600),
                   ),
                   Text(
-                    '$_totalPieces Notes/Coins',
+                    '$_totalPieces ${AppStrings.t('Notes/Coins', 'નોટ/સિક્કા', gu)}',
                     style: const TextStyle(
                         color: Color(0xFFD99B26),
                         fontWeight: FontWeight.bold,
@@ -384,9 +392,11 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Cheque Format (In Words):',
-                      style: TextStyle(color: Color(0xFFD99B26), fontSize: 11),
+                    Text(
+                      AppStrings.t('Cheque Format (In Words):',
+                          'ચેક મુજબ શબ્દોમાં:', gu),
+                      style: const TextStyle(
+                          color: Color(0xFFD99B26), fontSize: 11),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -410,7 +420,7 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                       ),
                       onPressed: total == 0 ? null : _copySummary,
                       icon: const Icon(Icons.copy, size: 18),
-                      label: const Text('Copy (F6)'),
+                      label: Text(AppStrings.t('Copy (F6)', 'કોપી (F6)', gu)),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -422,7 +432,8 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                       ),
                       onPressed: _promptSaveSnapshot,
                       icon: const Icon(Icons.save, size: 18),
-                      label: const Text('Save (Ctrl+S)'),
+                      label: Text(
+                          AppStrings.t('Save (Ctrl+S)', 'સેવ (Ctrl+S)', gu)),
                     ),
                   ),
                 ],
@@ -488,6 +499,7 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
   }
 
   Widget _buildChangeHelperCard(int countedCash) {
+    final gu = widget.store.isGujarati;
     final billAmt = int.tryParse(_billAmountCtrl.text.trim()) ?? 0;
     final cashGiven = int.tryParse(_cashGivenCtrl.text.trim()) ?? 0;
     final diff = cashGiven - billAmt;
@@ -504,9 +516,10 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Quick Change Calculator',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                Text(
+                  AppStrings.t('Quick Change Calculator', 'છૂટા પૈસા ગણતરી', gu),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.bold),
                 ),
                 if (countedCash > 0)
                   TextButton(
@@ -515,7 +528,8 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                         _cashGivenCtrl.text = countedCash.toString();
                       });
                     },
-                    child: const Text('Use Counted Cash'),
+                    child: Text(AppStrings.t(
+                        'Use Counted Cash', 'ગણેલી રકમ વાપરો', gu)),
                   ),
               ],
             ),
@@ -527,9 +541,10 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                     controller: _billAmountCtrl,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Bill Amount (₹)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText:
+                          AppStrings.t('Bill Amount (₹)', 'બિલ રકમ (₹)', gu),
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     onChanged: (_) => setState(() {}),
@@ -541,9 +556,10 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
                     controller: _cashGivenCtrl,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: const InputDecoration(
-                      labelText: 'Cash Received (₹)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppStrings.t(
+                          'Cash Received (₹)', 'મળેલ રોકડ (₹)', gu),
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     onChanged: (_) => setState(() {}),
@@ -555,8 +571,8 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
               const SizedBox(height: 10),
               Text(
                 diff >= 0
-                    ? 'Return Change: ${formatInr(diff)}'
-                    : 'Short By: ${formatInr(-diff)}',
+                    ? '${AppStrings.t('Return Change', 'પાછા આપવાના', gu)}: ${formatInr(diff)}'
+                    : '${AppStrings.t('Short By', 'ઓછા પડે છે', gu)}: ${formatInr(-diff)}',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -586,6 +602,7 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
   }
 
   Widget _buildHistoryCard() {
+    final gu = widget.store.isGujarati;
     final snaps = widget.store.cashSnapshots;
     return Card(
       elevation: 1,
@@ -595,16 +612,20 @@ class _CashCalculatorScreenState extends State<CashCalculatorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Saved Cash Counts',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            Text(
+              AppStrings.t('Saved Cash Counts', 'સેવ કરેલ ગણતરી', gu),
+              style:
+                  const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             if (snaps.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 10),
-                child: Text('No saved counts yet.',
-                    style: TextStyle(color: Colors.grey, fontSize: 12)),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                    AppStrings.t(
+                        'No saved counts yet.', 'હજુ કોઈ ગણતરી સેવ નથી.', gu),
+                    style:
+                        const TextStyle(color: Colors.grey, fontSize: 12)),
               )
             else
               ...snaps.take(8).map((s) {

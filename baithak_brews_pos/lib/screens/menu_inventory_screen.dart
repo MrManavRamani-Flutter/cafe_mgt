@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../data/menu_catalog.dart';
 import '../models/cafe_models.dart';
 import '../state/cafe_store.dart';
+import '../utils/app_strings.dart';
 import '../widgets/menu_item_image.dart';
 
 class MenuInventoryScreen extends StatefulWidget {
@@ -33,6 +34,7 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
 
   @override
   Widget build(BuildContext context) {
+    final gu = widget.store.isGujarati;
     final shortcuts = <ShortcutActivator, VoidCallback>{
       const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
           _tabController.animateTo(0),
@@ -73,11 +75,14 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
               labelColor: const Color(0xFF3B2314),
               indicatorColor: const Color(0xFFC65D3B),
               tabs: [
-                const Tab(text: 'Menu & Prices (Alt+1)'),
+                Tab(
+                    text: AppStrings.t(
+                        'Menu & Prices (Alt+1)', 'મેનુ અને ભાવ (Alt+1)', gu)),
                 Tab(
                   text: widget.store.lowStockCount > 0
-                      ? 'Stock (${widget.store.lowStockCount} Low) (Alt+2)'
-                      : 'Stock / Inventory (Alt+2)',
+                      ? '${AppStrings.t('Stock', 'સ્ટોક', gu)} (${widget.store.lowStockCount} ${AppStrings.t('Low', 'ઓછો', gu)}) (Alt+2)'
+                      : AppStrings.t(
+                          'Stock / Inventory (Alt+2)', 'સ્ટોક / સામગ્રી (Alt+2)', gu),
                 ),
               ],
             ),
@@ -97,6 +102,7 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
   }
 
   Widget _buildMenuTab() {
+    final gu = widget.store.isGujarati;
     return Scaffold(
       backgroundColor: Colors.transparent,
       floatingActionButton: FloatingActionButton.extended(
@@ -104,7 +110,7 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
         foregroundColor: Colors.white,
         onPressed: () => _showMenuEditDialog(),
         icon: const Icon(Icons.add),
-        label: const Text('Add Dish'),
+        label: Text(AppStrings.t('Add Dish', 'નવી આઈટમ', gu)),
       ),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 80),
@@ -121,7 +127,7 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
                 borderRadius: BorderRadius.circular(10),
               ),
               title: Text(
-                item.name,
+                AppStrings.dishName(item, gu),
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   decoration:
@@ -129,7 +135,7 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
                 ),
               ),
               subtitle: Text(
-                '${item.category} • Cost: ₹${item.makingCost.toStringAsFixed(0)} | Sell: ₹${item.sellingPrice.toStringAsFixed(0)}',
+                '${AppStrings.categoryName(item.category, gu)} • ${AppStrings.t('Cost', 'ખર્ચ', gu)}: ₹${item.makingCost.toStringAsFixed(0)} | ${AppStrings.t('Sell', 'વેચાણ', gu)}: ₹${item.sellingPrice.toStringAsFixed(0)}',
                 style: const TextStyle(fontSize: 12),
               ),
               trailing: Row(
@@ -155,6 +161,7 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
   }
 
   Widget _buildInventoryTab() {
+    final gu = widget.store.isGujarati;
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
@@ -167,10 +174,10 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
                 inv.isLowStock ? Icons.warning_amber_rounded : Icons.inventory,
                 color: inv.isLowStock ? Colors.red : const Color(0xFF2D6A4F),
               ),
-              title: Text(inv.name,
+              title: Text(AppStrings.inventoryName(inv, gu),
                   style: const TextStyle(fontWeight: FontWeight.w600)),
               subtitle: Text(
-                'Min Alert: ${inv.minAlertLevel} ${inv.unit}${inv.isLowStock ? ' • LOW STOCK!' : ''}',
+                '${AppStrings.t('Min Alert', 'ઓછામાં ઓછો', gu)}: ${inv.minAlertLevel} ${inv.unit}${inv.isLowStock ? ' • ${AppStrings.t('LOW STOCK!', 'સ્ટોક ઓછો છે!', gu)}' : ''}',
                 style: TextStyle(
                   fontSize: 12,
                   color: inv.isLowStock ? Colors.red.shade800 : Colors.grey[700],
@@ -203,18 +210,21 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
         OutlinedButton.icon(
           onPressed: _showAddInventoryDialog,
           icon: const Icon(Icons.add),
-          label: const Text('Add New Raw Material'),
+          label: Text(AppStrings.t(
+              'Add New Raw Material', 'નવી સામગ્રી ઉમેરો', gu)),
         ),
         const SizedBox(height: 12),
         Card(
           child: ListTile(
             leading: const Icon(Icons.lock_reset, color: Color(0xFF3B2314)),
-            title: const Text('Change Owner PIN',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text('Current PIN: ${widget.store.ownerPin}'),
+            title: Text(
+                AppStrings.t('Change Owner PIN', 'માલિક પિન બદલો', gu),
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(
+                '${AppStrings.t('Current PIN', 'હાલનો પિન', gu)}: ${widget.store.ownerPin}'),
             trailing: ElevatedButton(
               onPressed: _showChangePinDialog,
-              child: const Text('Change'),
+              child: Text(AppStrings.t('Change', 'બદલો', gu)),
             ),
           ),
         ),
@@ -224,14 +234,20 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Offline Backup & Restore (Bina Internet)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  AppStrings.t('Offline Backup & Restore (Bina Internet)',
+                      'ઓફલાઈન બેકઅપ અને રીસ્ટોર', gu),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  'Export all bills, menu, stock & expenses as JSON to transfer to another device or keep safe.',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                Text(
+                  AppStrings.t(
+                    'Export all bills, menu, stock & expenses as JSON to transfer to another device or keep safe.',
+                    'બધા બિલ, મેનુ, સ્ટોક અને ખર્ચ JSON તરીકે સાચવો કે બીજા ડિવાઈસમાં લો.',
+                    gu,
+                  ),
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -244,7 +260,8 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
                         ),
                         onPressed: _exportOfflineBackup,
                         icon: const Icon(Icons.save_alt, size: 18),
-                        label: const Text('Backup (Ctrl+B)'),
+                        label: Text(AppStrings.t(
+                            'Backup (Ctrl+B)', 'બેકઅપ (Ctrl+B)', gu)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -252,7 +269,8 @@ class _MenuInventoryScreenState extends State<MenuInventoryScreen>
                       child: OutlinedButton.icon(
                         onPressed: _showRestoreBackupDialog,
                         icon: const Icon(Icons.restore, size: 18),
-                        label: const Text('Restore (Ctrl+R)'),
+                        label: Text(AppStrings.t(
+                            'Restore (Ctrl+R)', 'રીસ્ટોર (Ctrl+R)', gu)),
                       ),
                     ),
                   ],

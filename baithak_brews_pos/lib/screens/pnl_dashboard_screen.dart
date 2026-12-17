@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 import '../services/bill_pdf_service.dart';
 import '../state/cafe_store.dart';
+import '../utils/app_strings.dart';
 
 class PnlDashboardScreen extends StatefulWidget {
   final CafeStore store;
@@ -18,6 +19,7 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final gu = widget.store.isGujarati;
     final revenue = widget.store.totalRevenue(todayOnly: _todayOnly);
     final makingCost = widget.store.totalMakingCost(todayOnly: _todayOnly);
     final grossProfit = widget.store.grossProfit(todayOnly: _todayOnly);
@@ -62,9 +64,10 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Cafe Hisab & P&L',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              Text(
+                AppStrings.t('Cafe Hisab & P&L', 'કેફે હિસાબ અને નફો-નુકસાન', gu),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               Row(
                 children: [
@@ -80,10 +83,14 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
                     onPressed: exportCsv,
                   ),
                   SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: true, label: Text('Today')),
-                    ButtonSegment(value: false, label: Text('All Time')),
-                  ],
+                    segments: [
+                      ButtonSegment(
+                          value: true,
+                          label: Text(AppStrings.t('Today', 'આજનો', gu))),
+                      ButtonSegment(
+                          value: false,
+                          label: Text(AppStrings.t('All Time', 'કુલ', gu))),
+                    ],
                   selected: {_todayOnly},
                   onSelectionChanged: (s) =>
                       setState(() => _todayOnly = s.first),
@@ -111,8 +118,10 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
                 children: [
                   Text(
                     isProfit
-                        ? 'NET PROFIT (After Expenses)'
-                        : 'NET LOSS (After Expenses)',
+                        ? AppStrings.t('NET PROFIT (After Expenses)',
+                            'ચોખ્ખો નફો (ખર્ચ બાદ)', gu)
+                        : AppStrings.t('NET LOSS (After Expenses)',
+                            'ચોખ્ખું નુકસાન (ખર્ચ બાદ)', gu),
                     style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -148,22 +157,26 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
           mainAxisSpacing: 10,
           childAspectRatio: 1.75,
           children: [
-            _kpiCard('Total Sales', '₹${revenue.toStringAsFixed(0)}',
+            _kpiCard(AppStrings.t('Total Sales', 'કુલ વેચાણ', gu),
+                '₹${revenue.toStringAsFixed(0)}',
                 Icons.currency_rupee, const Color(0xFF3B2314)),
-            _kpiCard('Making Cost (COGS)', '₹${makingCost.toStringAsFixed(0)}',
+            _kpiCard(AppStrings.t('Making Cost (COGS)', 'બનાવવાનો ખર્ચ', gu),
+                '₹${makingCost.toStringAsFixed(0)}',
                 Icons.soup_kitchen, const Color(0xFF6B5344)),
-            _kpiCard('Gross Profit', '₹${grossProfit.toStringAsFixed(0)}',
+            _kpiCard(AppStrings.t('Gross Profit', 'ગ્રોસ નફો', gu),
+                '₹${grossProfit.toStringAsFixed(0)}',
                 Icons.account_balance_wallet, const Color(0xFF2D6A4F)),
-            _kpiCard('Expenses', '₹${expenses.toStringAsFixed(0)}',
+            _kpiCard(AppStrings.t('Expenses', 'ખર્ચ', gu),
+                '₹${expenses.toStringAsFixed(0)}',
                 Icons.payments, const Color(0xFFC65D3B)),
-            _kpiCard('Total Customers', '$customers', Icons.people,
-                const Color(0xFF1D4ED8)),
-            _kpiCard('Products Sold', '$productsSold', Icons.local_cafe,
-                const Color(0xFFD99B26)),
-            _kpiCard('Total Bills', '${bills.length}', Icons.receipt,
-                const Color(0xFF4B5563)),
+            _kpiCard(AppStrings.t('Total Customers', 'કુલ ગ્રાહકો', gu),
+                '$customers', Icons.people, const Color(0xFF1D4ED8)),
+            _kpiCard(AppStrings.t('Products Sold', 'વેચાયેલી આઈટમ', gu),
+                '$productsSold', Icons.local_cafe, const Color(0xFFD99B26)),
+            _kpiCard(AppStrings.t('Total Bills', 'કુલ બિલ', gu),
+                '${bills.length}', Icons.receipt, const Color(0xFF4B5563)),
             _kpiCard(
-              'Avg Bill Value',
+              AppStrings.t('Avg Bill Value', 'સરેરાશ બિલ', gu),
               bills.isEmpty
                   ? '₹0'
                   : '₹${(revenue / bills.length).toStringAsFixed(0)}',
@@ -182,7 +195,7 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _payBadge(
-                    'Cash',
+                    AppStrings.t('Cash', 'રોકડ', gu),
                     widget.store.paymentTotal('Cash', todayOnly: _todayOnly),
                     const Color(0xFF2D6A4F)),
                 _payBadge(
@@ -190,7 +203,7 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
                     widget.store.paymentTotal('UPI', todayOnly: _todayOnly),
                     const Color(0xFF1D4ED8)),
                 _payBadge(
-                    'Card',
+                    AppStrings.t('Card', 'કાર્ડ', gu),
                     widget.store.paymentTotal('Card', todayOnly: _todayOnly),
                     const Color(0xFF7C3AED)),
               ],
@@ -200,18 +213,21 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
         const SizedBox(height: 20),
 
         // Product-Wise Sales Report
-        const Text(
-          'Product-Wise Sales (Kitni Products Biki)',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Text(
+          AppStrings.t('Product-Wise Sales (Kitni Products Biki)',
+              'આઈટમ મુજબ વેચાણ', gu),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         if (breakdown.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Center(
-                child: Text('No sales recorded yet.',
-                    style: TextStyle(color: Colors.grey)),
+                child: Text(
+                    AppStrings.t(
+                        'No sales recorded yet.', 'હજુ કોઈ વેચાણ નથી.', gu),
+                    style: const TextStyle(color: Colors.grey)),
               ),
             ),
           )
@@ -224,7 +240,7 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
                   title: Text(stat.name,
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
-                      'Sold: ${stat.quantity} • Profit: ₹${stat.profit.toStringAsFixed(0)}'),
+                      '${AppStrings.t('Sold', 'વેચાણ', gu)}: ${stat.quantity} • ${AppStrings.t('Profit', 'નફો', gu)}: ₹${stat.profit.toStringAsFixed(0)}'),
                   trailing: Text(
                     '₹${stat.revenue.toStringAsFixed(0)}',
                     style: const TextStyle(
@@ -237,44 +253,21 @@ class _PnlDashboardScreenState extends State<PnlDashboardScreen> {
             ),
           ),
 
-        const SizedBox(height: 16),
-
-        // Payment Mode Split
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _payBadge(
-                    'Cash',
-                    widget.store.paymentTotal('Cash', todayOnly: _todayOnly),
-                    const Color(0xFF2D6A4F)),
-                _payBadge(
-                    'UPI',
-                    widget.store.paymentTotal('UPI', todayOnly: _todayOnly),
-                    const Color(0xFF1D4ED8)),
-                _payBadge(
-                    'Card',
-                    widget.store.paymentTotal('Card', todayOnly: _todayOnly),
-                    const Color(0xFF7C3AED)),
-              ],
-            ),
-          ),
-        ),
         const SizedBox(height: 20),
-        const Text(
-          'Recent Table Bills',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Text(
+          AppStrings.t('Recent Table Bills', 'તાજેતરના બિલ', gu),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         if (bills.isEmpty)
-          const Card(
+          Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Center(
-                child: Text('No bills settled yet.',
-                    style: TextStyle(color: Colors.grey)),
+                child: Text(
+                    AppStrings.t(
+                        'No bills settled yet.', 'હજુ કોઈ બિલ નથી.', gu),
+                    style: const TextStyle(color: Colors.grey)),
               ),
             ),
           )

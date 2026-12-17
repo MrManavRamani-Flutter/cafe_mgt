@@ -6,6 +6,7 @@ import '../data/menu_catalog.dart';
 import '../models/cafe_models.dart';
 import '../services/bill_pdf_service.dart';
 import '../state/cafe_store.dart';
+import '../utils/app_strings.dart';
 import '../widgets/menu_item_image.dart';
 
 class PosTablesScreen extends StatefulWidget {
@@ -33,8 +34,11 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
     return widget.store.menuItems.where((item) {
       final matchesCat =
           _selectedCategory == 'All' || item.category == _selectedCategory;
+      final q = _searchQuery.toLowerCase();
+      final guName = AppStrings.dishName(item, true).toLowerCase();
       final matchesSearch = _searchQuery.isEmpty ||
-          item.name.toLowerCase().contains(_searchQuery.toLowerCase());
+          item.name.toLowerCase().contains(q) ||
+          guName.contains(q);
       return matchesCat && matchesSearch;
     }).toList();
   }
@@ -254,7 +258,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            t.name,
+                            AppStrings.tableName(t.name, widget.store.isGujarati),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -266,7 +270,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                           Text(
                             t.isOccupied
                                 ? '₹${t.currentTotal.toStringAsFixed(0)} • ${t.customerCount}P'
-                                : 'Available',
+                                : AppStrings.t('Available', 'ખાલી', widget.store.isGujarati),
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -299,8 +303,11 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
             controller: _searchCtrl,
             focusNode: _searchFocus,
             decoration: InputDecoration(
-              hintText:
-                  'Search & press Enter to quick-add (Ctrl+F / Cmd+F)',
+              hintText: AppStrings.t(
+                'Search & press Enter to quick-add (Ctrl+F / Cmd+F)',
+                'ચા, કોફી, કુલ્હડ પિઝા શોધો... (Ctrl+F)',
+                widget.store.isGujarati,
+              ),
               prefixIcon: const Icon(Icons.search, size: 20),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -351,7 +358,10 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: ChoiceChip(
-                    label: Text(cat, style: const TextStyle(fontSize: 12)),
+                    label: Text(
+                      AppStrings.categoryName(cat, widget.store.isGujarati),
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     selected: selected,
                     showCheckmark: false,
                     selectedColor: const Color(0xFFC65D3B),
@@ -446,9 +456,9 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                                 color: const Color(0xFF2D6A4F),
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              child: const Text(
-                                'JAIN',
-                                style: TextStyle(
+                              child: Text(
+                                AppStrings.t('JAIN', 'જૈન', widget.store.isGujarati),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
@@ -486,7 +496,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item.name,
+                          AppStrings.dishName(item, widget.store.isGujarati),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -518,7 +528,9 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                item.isAvailable ? '+ Add' : 'Out',
+                                item.isAvailable
+                                    ? AppStrings.t('+ Add', '+ ઉમેરો', widget.store.isGujarati)
+                                    : AppStrings.t('Out', 'ખતમ', widget.store.isGujarati),
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -557,7 +569,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${table.name} — Active Bill',
+                      '${AppStrings.tableName(table.name, widget.store.isGujarati)} — ${AppStrings.t('Active Bill', 'ચાલુ બિલ', widget.store.isGujarati)}',
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -566,7 +578,7 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${table.totalItemsCount} items • Alt+1..9 switch',
+                      '${table.totalItemsCount} ${AppStrings.t('items', 'આઈટમ', widget.store.isGujarati)} • Alt+1..9',
                       style: const TextStyle(
                           color: Color(0xFFD99B26), fontSize: 11),
                     ),
@@ -608,16 +620,20 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
           ),
           Expanded(
             child: table.items.isEmpty
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.receipt_long_outlined,
+                        const Icon(Icons.receipt_long_outlined,
                             size: 42, color: Color(0xFFD8C5B4)),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          'Tap any product card to add to bill',
-                          style: TextStyle(color: Colors.grey),
+                          AppStrings.t(
+                            'Tap any product card to add to bill',
+                            'બિલમાં ઉમેરવા કોઈપણ આઈટમ પર ક્લિક કરો',
+                            widget.store.isGujarati,
+                          ),
+                          style: const TextStyle(color: Colors.grey),
                         ),
                       ],
                     ),
@@ -645,7 +661,8 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    orderItem.menuItem.name,
+                                    AppStrings.dishName(orderItem.menuItem,
+                                        widget.store.isGujarati),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -747,9 +764,12 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('Grand Total',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text(
+                      AppStrings.t(
+                          'Grand Total', 'કુલ બિલ', widget.store.isGujarati),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
                     Text(
                       '₹${table.currentTotal.toStringAsFixed(0)}',
                       style: const TextStyle(
@@ -778,8 +798,10 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                         onPressed: table.items.isEmpty
                             ? null
                             : () => _confirmClearTable(table),
-                        child: const Text('Clear (F10)',
-                            style: TextStyle(fontSize: 11.5)),
+                        child: Text(
+                            AppStrings.t('Clear (F10)', 'ખાલી (F10)',
+                                widget.store.isGujarati),
+                            style: const TextStyle(fontSize: 11.5)),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -795,8 +817,10 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                             ? null
                             : () => _showSettleDialog(table),
                         icon: const Icon(Icons.receipt_long, size: 18),
-                        label: const Text('Settle (F9)',
-                            style: TextStyle(fontSize: 13)),
+                        label: Text(
+                            AppStrings.t('Settle (F9)', 'બિલ (F9)',
+                                widget.store.isGujarati),
+                            style: const TextStyle(fontSize: 13)),
                       ),
                     ),
                   ],
@@ -823,11 +847,11 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${table.name} (${table.customerCount} Guests)',
+                  '${AppStrings.tableName(table.name, widget.store.isGujarati)} (${table.customerCount} ${AppStrings.t('Guests', 'મહેમાન', widget.store.isGujarati)})',
                   style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
                 Text(
-                  '₹${table.currentTotal.toStringAsFixed(0)} • ${table.totalItemsCount} items',
+                  '₹${table.currentTotal.toStringAsFixed(0)} • ${table.totalItemsCount} ${AppStrings.t('items', 'આઈટમ', widget.store.isGujarati)}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -855,7 +879,8 @@ class _PosTablesScreenState extends State<PosTablesScreen> {
                   ),
                 );
               },
-              child: const Text('View & Settle Bill'),
+              child: Text(AppStrings.t('View & Settle Bill', 'બિલ જુઓ અને બનાવો',
+                  widget.store.isGujarati)),
             ),
           ],
         ),

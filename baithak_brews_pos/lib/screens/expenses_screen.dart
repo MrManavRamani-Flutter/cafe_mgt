@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../state/cafe_store.dart';
+import '../utils/app_strings.dart';
 
 class ExpensesScreen extends StatefulWidget {
   final CafeStore store;
@@ -73,6 +74,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final gu = widget.store.isGujarati;
     final totalExp = widget.store.totalExpenses(todayOnly: false);
     final todayExp = widget.store.totalExpenses(todayOnly: true);
 
@@ -107,12 +109,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           children: [
             Expanded(
               child: _summaryBox(
-                  'Today Expenses', '₹${todayExp.toStringAsFixed(0)}'),
+                  AppStrings.t('Today Expenses', 'આજનો ખર્ચ', gu),
+                  '₹${todayExp.toStringAsFixed(0)}'),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _summaryBox(
-                  'Total Expenses', '₹${totalExp.toStringAsFixed(0)}'),
+                  AppStrings.t('Total Expenses', 'કુલ ખર્ચ', gu),
+                  '₹${totalExp.toStringAsFixed(0)}'),
             ),
           ],
         ),
@@ -126,9 +130,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Add New Expense (Kharcho) • Alt+1..6 Presets',
-                  style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
+                Text(
+                  AppStrings.t(
+                      'Add New Expense (Kharcho) • Alt+1..6 Presets',
+                      'નવો ખર્ચ ઉમેરો • Alt+1..6 શોર્ટકટ',
+                      gu),
+                  style: const TextStyle(
+                      fontSize: 15.5, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -149,10 +157,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   focusNode: _titleFocus,
                   textInputAction: TextInputAction.next,
                   onSubmitted: (_) => _amountFocus.requestFocus(),
-                  decoration: const InputDecoration(
-                    labelText:
+                  decoration: InputDecoration(
+                    labelText: AppStrings.t(
                         'Expense Description (Ctrl+N) • Enter ➔ Amount',
-                    border: OutlineInputBorder(),
+                        'ખર્ચની વિગત (Ctrl+N)',
+                        gu),
+                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
@@ -164,9 +174,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       child: DropdownButtonFormField<String>(
                         initialValue: _selectedCategory,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Category',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText:
+                              AppStrings.t('Category', 'કેટેગરી', gu),
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                         items: _categories
@@ -189,9 +200,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         focusNode: _amountFocus,
                         keyboardType: TextInputType.number,
                         onSubmitted: (_) => _addExpense(),
-                        decoration: const InputDecoration(
-                          labelText: 'Amount (₹)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText:
+                              AppStrings.t('Amount (₹)', 'રકમ (₹)', gu),
+                          border: const OutlineInputBorder(),
                           isDense: true,
                         ),
                       ),
@@ -209,7 +221,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     ),
                     onPressed: _addExpense,
                     icon: const Icon(Icons.add),
-                    label: const Text('Save Expense (Ctrl+Enter)'),
+                    label: Text(AppStrings.t('Save Expense (Ctrl+Enter)',
+                        'ખર્ચ સેવ કરો (Ctrl+Enter)', gu)),
                   ),
                 ),
               ],
@@ -217,17 +230,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Expense History',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Text(
+          AppStrings.t('Expense History', 'ખર્ચની યાદી', gu),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         if (widget.store.expenses.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
+          Padding(
+            padding: const EdgeInsets.all(24),
             child: Center(
-              child: Text('No expenses recorded yet.',
-                  style: TextStyle(color: Colors.grey)),
+              child: Text(
+                  AppStrings.t('No expenses recorded yet.',
+                      'હજુ કોઈ ખર્ચ નોંધાયો નથી.', gu),
+                  style: const TextStyle(color: Colors.grey)),
             ),
           )
         else
