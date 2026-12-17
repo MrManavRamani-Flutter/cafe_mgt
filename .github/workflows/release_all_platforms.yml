@@ -2,6 +2,8 @@ name: 0. Build & Install All Platforms (Android, iOS, Windows Setup, macOS, CLI)
 
 on:
   push:
+    branches: [ main ]
+    paths: [ '.github/workflows/release_all_platforms.yml' ]
     tags: [ 'v*' ]
   workflow_dispatch:
 
@@ -47,10 +49,15 @@ jobs:
           cache: true
       - name: Build Windows App & Setup.exe Installer
         working-directory: baithak_brews_pos
+        shell: pwsh
         run: |
           flutter pub get
           flutter build windows --release
-          iscc windows\installer\baithak_setup.iss
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y
+          }
+          & $iscc windows\installer\baithak_setup.iss
       - name: Build Windows CLI
         working-directory: baithak_cli
         run: |
