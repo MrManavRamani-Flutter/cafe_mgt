@@ -29,6 +29,7 @@ class CafeStore extends ChangeNotifier {
   static const _pinKey = 'baithak_owner_pin_v1';
   static const _cashSnapKey = 'baithak_cash_snapshots_v1';
   static const _billSeqKey = 'baithak_bill_seq_v1';
+  static const _gujaratiKey = 'baithak_is_gujarati_v1';
 
   List<CafeTable> tables = [
     CafeTable(id: 't1', name: 'Table 1'),
@@ -60,6 +61,7 @@ class CafeStore extends ChangeNotifier {
 
   String ownerPin = '1234';
   bool isOwnerUnlocked = false;
+  bool isGujarati = false;
   String selectedTableId = 't1';
   bool isLoaded = false;
 
@@ -135,6 +137,7 @@ class CafeStore extends ChangeNotifier {
 
     billSequence = prefs.getInt(_billSeqKey) ?? (completedBills.length + 1);
     ownerPin = prefs.getString(_pinKey) ?? '1234';
+    isGujarati = prefs.getBool(_gujaratiKey) ?? false;
     isLoaded = true;
     notifyListeners();
   }
@@ -167,6 +170,13 @@ class CafeStore extends ChangeNotifier {
     );
     await prefs.setInt(_billSeqKey, billSequence);
     await prefs.setString(_pinKey, ownerPin);
+    await prefs.setBool(_gujaratiKey, isGujarati);
+  }
+
+  void toggleGujarati() {
+    isGujarati = !isGujarati;
+    _saveAll();
+    notifyListeners();
   }
 
   bool verifyOwnerPin(String pin) {

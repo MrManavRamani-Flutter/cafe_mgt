@@ -5,6 +5,7 @@ import 'screens/expenses_screen.dart';
 import 'screens/menu_inventory_screen.dart';
 import 'screens/pnl_dashboard_screen.dart';
 import 'screens/pos_tables_screen.dart';
+import 'services/local_sync_server.dart';
 import 'state/cafe_store.dart';
 
 void main() {
@@ -57,6 +58,7 @@ class CafeHomeShell extends StatefulWidget {
 
 class _CafeHomeShellState extends State<CafeHomeShell> {
   final CafeStore _store = CafeStore();
+  late final LocalSyncServer _syncServer = LocalSyncServer(_store);
   int _tabIndex = 0;
 
   @override
@@ -67,6 +69,7 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
 
   @override
   void dispose() {
+    _syncServer.stop();
     _store.dispose();
     super.dispose();
   }
@@ -181,6 +184,26 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                   ],
                 ),
                 actions: [
+                  TextButton(
+                    onPressed: _store.toggleGujarati,
+                    child: Text(
+                      _store.isGujarati ? 'EN' : 'ગુજ',
+                      style: const TextStyle(
+                        color: Color(0xFFD99B26),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Cafe Wi-Fi Live Waiter Pad (No Server Needed)',
+                    icon: Icon(
+                      _syncServer.isRunning ? Icons.wifi : Icons.wifi_off,
+                      color: _syncServer.isRunning
+                          ? Colors.lightGreenAccent
+                          : const Color(0xFFF6EFE6),
+                    ),
+                    onPressed: _showWifiServerDialog,
+                  ),
                   IconButton(
                     tooltip: 'Keyboard Shortcuts (F1)',
                     icon: const Icon(Icons.keyboard_alt_outlined,
@@ -245,29 +268,29 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                               const Color(0xFFC65D3B).withValues(alpha: 0.2),
                           labelType: NavigationRailLabelType.all,
                           destinations: [
-                            const NavigationRailDestination(
-                              icon: Icon(Icons.table_restaurant_outlined),
-                              selectedIcon: Icon(Icons.table_restaurant,
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.table_restaurant_outlined),
+                              selectedIcon: const Icon(Icons.table_restaurant,
                                   color: Color(0xFFC65D3B)),
-                              label: Text('Tables'),
+                              label: Text(_store.isGujarati ? 'ટેબલ' : 'Tables'),
                             ),
-                            const NavigationRailDestination(
-                              icon: Icon(Icons.calculate_outlined),
-                              selectedIcon: Icon(Icons.calculate,
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.calculate_outlined),
+                              selectedIcon: const Icon(Icons.calculate,
                                   color: Color(0xFFC65D3B)),
-                              label: Text('Cash Calc'),
+                              label: Text(_store.isGujarati ? 'કેશ' : 'Cash Calc'),
                             ),
-                            const NavigationRailDestination(
-                              icon: Icon(Icons.payments_outlined),
-                              selectedIcon: Icon(Icons.payments,
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.payments_outlined),
+                              selectedIcon: const Icon(Icons.payments,
                                   color: Color(0xFFC65D3B)),
-                              label: Text('Expenses'),
+                              label: Text(_store.isGujarati ? 'ખર્ચ' : 'Expenses'),
                             ),
-                            const NavigationRailDestination(
-                              icon: Icon(Icons.analytics_outlined),
-                              selectedIcon: Icon(Icons.analytics,
+                            NavigationRailDestination(
+                              icon: const Icon(Icons.analytics_outlined),
+                              selectedIcon: const Icon(Icons.analytics,
                                   color: Color(0xFFC65D3B)),
-                              label: Text('P&L Hisab'),
+                              label: Text(_store.isGujarati ? 'હિસાબ' : 'P&L Hisab'),
                             ),
                             NavigationRailDestination(
                               icon: Badge(
@@ -281,7 +304,7 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                                 child: const Icon(Icons.inventory_2,
                                     color: Color(0xFFC65D3B)),
                               ),
-                              label: const Text('Menu/Stock'),
+                              label: Text(_store.isGujarati ? 'મેનુ/સ્ટોક' : 'Menu/Stock'),
                             ),
                           ],
                         ),
@@ -296,25 +319,25 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                       selectedIndex: _tabIndex,
                       onDestinationSelected: _navigateToTab,
                       destinations: [
-                        const NavigationDestination(
-                          icon: Icon(Icons.table_restaurant_outlined),
-                          selectedIcon: Icon(Icons.table_restaurant),
-                          label: 'Tables',
+                        NavigationDestination(
+                          icon: const Icon(Icons.table_restaurant_outlined),
+                          selectedIcon: const Icon(Icons.table_restaurant),
+                          label: _store.isGujarati ? 'ટેબલ' : 'Tables',
                         ),
-                        const NavigationDestination(
-                          icon: Icon(Icons.calculate_outlined),
-                          selectedIcon: Icon(Icons.calculate),
-                          label: 'Cash Calc',
+                        NavigationDestination(
+                          icon: const Icon(Icons.calculate_outlined),
+                          selectedIcon: const Icon(Icons.calculate),
+                          label: _store.isGujarati ? 'કેશ' : 'Cash Calc',
                         ),
-                        const NavigationDestination(
-                          icon: Icon(Icons.payments_outlined),
-                          selectedIcon: Icon(Icons.payments),
-                          label: 'Expenses',
+                        NavigationDestination(
+                          icon: const Icon(Icons.payments_outlined),
+                          selectedIcon: const Icon(Icons.payments),
+                          label: _store.isGujarati ? 'ખર્ચ' : 'Expenses',
                         ),
-                        const NavigationDestination(
-                          icon: Icon(Icons.analytics_outlined),
-                          selectedIcon: Icon(Icons.analytics),
-                          label: 'P&L',
+                        NavigationDestination(
+                          icon: const Icon(Icons.analytics_outlined),
+                          selectedIcon: const Icon(Icons.analytics),
+                          label: _store.isGujarati ? 'હિસાબ' : 'P&L',
                         ),
                         NavigationDestination(
                           icon: Badge(
@@ -327,7 +350,7 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
                             label: Text('$lowStock'),
                             child: const Icon(Icons.inventory_2),
                           ),
-                          label: 'Menu',
+                          label: _store.isGujarati ? 'મેનુ' : 'Menu',
                         ),
                       ],
                     ),
@@ -335,6 +358,98 @@ class _CafeHomeShellState extends State<CafeHomeShell> {
           ),
         );
       },
+    );
+  }
+
+  void _showWifiServerDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final running = _syncServer.isRunning;
+          final url = _syncServer.activeUrl;
+          return AlertDialog(
+            title: const Row(
+              children: [
+                Icon(Icons.wifi, color: Color(0xFF2D6A4F)),
+                SizedBox(width: 8),
+                Text('Cafe Wi-Fi Live Waiter Pad'),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'No external server or internet needed! Start this built-in Wi-Fi server on your counter PC, then open the URL below in Chrome/Safari on staff phones.',
+                  style: TextStyle(fontSize: 12.5, color: Colors.black87),
+                ),
+                const SizedBox(height: 12),
+                if (running && url != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF6EFE6),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFC65D3B)),
+                    ),
+                    child: SelectableText(
+                      url,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                        color: Color(0xFF3B2314),
+                      ),
+                    ),
+                  ),
+                ] else
+                  const Text(
+                    'Status: Stopped',
+                    style: TextStyle(
+                        color: Colors.grey, fontWeight: FontWeight.w600),
+                  ),
+              ],
+            ),
+            actions: [
+              if (running && url != null)
+                TextButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: url));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Wi-Fi URL copied!')),
+                    );
+                  },
+                  icon: const Icon(Icons.copy, size: 18),
+                  label: const Text('Copy URL'),
+                ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      running ? Colors.red : const Color(0xFF2D6A4F),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  if (running) {
+                    await _syncServer.stop();
+                  } else {
+                    await _syncServer.start();
+                  }
+                  if (mounted) {
+                    setState(() {});
+                    setDialogState(() {});
+                  }
+                },
+                child: Text(running ? 'Stop Server' : 'Start Wi-Fi Live'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
