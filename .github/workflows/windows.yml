@@ -2,8 +2,12 @@ name: 5. Build Windows (Desktop App & CLI)
 
 on:
   push:
-    branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build_windows:

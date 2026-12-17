@@ -2,8 +2,12 @@ name: 4. Build macOS (Desktop App & CLI)
 
 on:
   push:
-    branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build_macos:

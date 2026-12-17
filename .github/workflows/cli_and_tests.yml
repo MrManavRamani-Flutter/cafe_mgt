@@ -1,11 +1,21 @@
-name: 1. Tests & CLI (All Platforms)
+name: 1. Tests & CLI (Auto on Code Push)
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'baithak_brews_pos/lib/**'
+      - 'baithak_brews_pos/test/**'
+      - 'baithak_brews_pos/pubspec.yaml'
+      - 'baithak_cli/**'
+      - '.github/workflows/cli_and_tests.yml'
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+concurrency:
+  group: ci-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   flutter_and_dart_tests:
