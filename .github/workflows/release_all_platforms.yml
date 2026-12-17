@@ -3,7 +3,9 @@ name: 0. Build & Install All Platforms (Android, iOS, Windows Setup, macOS, CLI)
 on:
   push:
     branches: [ main ]
-    paths: [ '.github/workflows/release_all_platforms.yml' ]
+    paths:
+      - '.github/workflows/release_all_platforms.yml'
+      - 'baithak_brews_pos/windows/installer/**'
     tags: [ 'v*' ]
   workflow_dispatch:
 
